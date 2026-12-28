@@ -13,7 +13,7 @@ Bản tóm tắt nằm ở [README](../README.md#kết-quả-đánh-giá). Bộ 
 | Thời gian mỗi lượt gọi | 3 – 6 phút 20 giây, có lượt phải gọi lại | 5 – 37 giây |
 | Thời gian mỗi CV | trên 20 phút | 5 – 95 giây (6 CV xong trong ~4 phút) |
 
-Đo lại ngày 28/12/2026 với bản hiện tại, chạy trọn luồng bằng Docker trên cùng GPU, máy 15 GB RAM dùng được: 7 CV sạch mất 54, 67, 75, 81, 90, 93 và 145 giây, trung vị **81 giây**. CV 75 giây tính cả lúc nạp model, CV 145 giây được chấm hai lần vì điểm sát mức qua. Lâu hơn lần đo 21/12 (bảng trên) một phần vì từ đó có thêm bước chấm lại và gợi ý câu hỏi phỏng vấn; chưa tách riêng ảnh hưởng của từng bước.
+Đo lại ngày 28/12/2026 với bản hiện tại, chạy trọn luồng bằng Docker trên cùng GPU, máy 15 GB RAM dùng được: 7 CV sạch mất 54, 67, 75, 81, 90, 93 và 145 giây, trung vị **81 giây**. CV 75 giây tính cả lúc nạp model, CV 145 giây được chấm hai lần vì điểm sát mức qua. Lâu hơn lần đo 21/12 (bảng trên). Có thể do từ đó có thêm bước chấm lại và gợi ý câu hỏi phỏng vấn, nhưng chưa đo riêng từng bước.
 
 Nguyên nhân cột bên trái chậm là thinking: model "suy nghĩ" tới hết giới hạn token rồi mới trả lời. Matcher vẫn ghi lý do và trích dẫn cho từng tiêu chí trong JSON, nên mặc định tắt thinking. Projector ảnh của qwen3.5 chiếm khoảng 1,15 GB VRAM, nên còn 1 lớp chạy trên CPU.
 
