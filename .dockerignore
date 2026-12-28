@@ -8,4 +8,5 @@
 .git
 .env
 .env.*
+secrets
 data/cvs/generated

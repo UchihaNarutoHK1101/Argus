@@ -58,7 +58,8 @@ Mọi cấu hình nằm trong `.env`, mẫu đầy đủ ở [.env.example](../.
 | `ANTHROPIC_API_KEY`, `OPENAI_API_KEY` | trống | Chỉ cần khi dùng provider tương ứng |
 | `LLM_TIMEOUT_S`, `LLM_MAX_RETRIES` | `120`, `3` | Timeout và số lần thử lại lỗi mạng |
 | `GUARD_CLASSIFIER_MODEL` | Prompt-Guard 86M (vi) | Lớp classifier của Guard, cần `uv sync --group ml`. Để trống để tắt |
-| `MCP_BACKEND` | `mock` | `google` dùng Google Calendar + Gmail **draft** (cần `GOOGLE_CREDENTIALS_JSON`) |
+| `MCP_BACKEND` | `mock` | `google` dùng Google Calendar + Gmail **draft** ; làm theo [hướng dẫn kết nối Google](google.md) |
+| `GOOGLE_RECIPIENT` | trống | Bắt buộc khi dùng `google`: địa chỉ thử nghiệm nhận thay mọi ứng viên |
 | `MCP_AUTH_TOKEN` | trống | Token dùng chung giữa API/worker và MCP server |
 | `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY` | trống | Bật tracing Langfuse khi có cả hai |
 
