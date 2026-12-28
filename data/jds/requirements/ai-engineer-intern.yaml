@@ -1,0 +1,77 @@
+# Yêu cầu chuẩn của ai-engineer-intern, dùng cho E7 (rubric có bắt đủ ý trong JD không).
+# Bản nháp do AI tách từ hai mục "Yêu cầu bắt buộc" và "Ưu tiên", chưa có người duyệt.
+# quote: chép nguyên văn từ JD. match: regex; một tiêu chí khớp là yêu cầu được tính đã có.
+# cv_checkable: false thì không tính vào độ phủ (CV không cho thấy được).
+jd_id: ai-engineer-intern
+reviewed_by: null
+requirements:
+- id: student-it
+  quote: Sinh viên năm 3, năm 4 hoặc mới tốt nghiệp ngành CNTT
+  must_have: true
+  cv_checkable: true
+  match: sinh viên|tốt nghiệp|student|graduate|degree|bằng cấp|chuyên ngành|học vấn
+- id: python
+  quote: Python vững
+  must_have: true
+  cv_checkable: true
+  match: python
+- id: llm-basics
+  quote: Hiểu nền tảng LLM
+  must_have: true
+  cv_checkable: true
+  match: nền tảng.*llm|token|context window|llm fundamental
+- id: embedding-rag
+  quote: embedding, độ tương đồng vector và cách RAG hoạt động
+  must_have: true
+  cv_checkable: true
+  match: embedding|\brag\b
+- id: ai-project
+  quote: Đã làm ít nhất 1 dự án AI/ML hoặc LLM có code công khai (GitHub) hoặc demo
+  must_have: true
+  cv_checkable: true
+  match: dự án (?:ai|ml|llm)|(?:ai|ml|llm) project
+- id: git
+  quote: Dùng được Git
+  must_have: true
+  cv_checkable: true
+  match: \bgit\b
+- id: linux
+  quote: làm việc trên Linux ở mức cơ bản
+  must_have: true
+  cv_checkable: true
+  match: linux
+- id: english
+  quote: Đọc hiểu tài liệu kỹ thuật tiếng Anh
+  must_have: true
+  cv_checkable: true
+  match: tiếng anh|english|ngoại ngữ
+- id: agent-framework
+  quote: Đã dùng LangChain, LangGraph hoặc framework agent tương tự
+  must_have: false
+  cv_checkable: true
+  match: langchain|langgraph
+- id: vector-db
+  quote: Đã làm với vector database
+  must_have: false
+  cv_checkable: true
+  match: vector database|vector db|cơ sở dữ liệu vector|pgvector|qdrant|faiss|milvus
+- id: fastapi
+  quote: Biết FastAPI
+  must_have: false
+  cv_checkable: true
+  match: fastapi
+- id: docker
+  quote: FastAPI và Docker
+  must_have: false
+  cv_checkable: true
+  match: docker
+- id: model-eval
+  quote: Có kinh nghiệm đánh giá mô hình
+  must_have: false
+  cv_checkable: true
+  match: đánh giá (?:mô hình|chất lượng|đầu ra|llm)|evaluat
+- id: community
+  quote: Có bài viết, Kaggle hoặc đóng góp open source về AI
+  must_have: false
+  cv_checkable: true
+  match: kaggle|open source|mã nguồn mở|bài viết|blog

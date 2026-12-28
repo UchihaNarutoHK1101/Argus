@@ -15,6 +15,7 @@ ROOT = Path(__file__).resolve().parents[4]
 
 
 def load_runner() -> ModuleType:
+    sys.path.insert(0, str(ROOT / "evals"))  # for `import quality`, as when run as a script
     spec = importlib.util.spec_from_file_location("run_eval", ROOT / "evals" / "run_eval.py")
     assert spec and spec.loader
     module = importlib.util.module_from_spec(spec)
@@ -54,7 +55,7 @@ def test_all_experiments_with_fake_models(tmp_path: Path) -> None:
         log=lambda _: None,
     )
     s = report.sections
-    assert s["e1"]["status"] == "chưa có nhãn"
+    assert s["e1"] == {"labels": 0, "needed": 10}
     assert s["e5"]["json_valid_rate"] == 1 and s["e5"]["spearman_vs_human"] == "chưa có nhãn"
     assert s["e6"]["mean_std_total"] == 0  # a fake model is perfectly stable
     # The fake always returns the same quotes; they exist only in cv-ai-01.
@@ -80,7 +81,7 @@ def test_spearman_when_labels_exist() -> None:
         models=fake_models([5, 4, 4, 4]),
         cvs=subset(),
         rubrics={"ai-engineer-intern": RUBRIC},
-        human={"cv-ai-01": 4.0, "cv-ai-02": 2.0},
+        human={"cv-ai-01": ev.Label(score=4), "cv-ai-02": ev.Label(score=2)},
         log=lambda _: None,
     )
     assert report.sections["e5"]["spearman_vs_human"] is None  # fewer than 3 pairs
@@ -106,3 +107,14 @@ def test_smoke_gate_passes_and_fails(tmp_path: Path) -> None:
 def test_unknown_experiment_is_rejected() -> None:
     with pytest.raises(ValueError):
         ev.run(ev.EvalConfig(name="t", experiments=["e9"]), models=fake_models([1, 1, 1, 1]))
+
+
+def test_rubric_and_scoring_quality_with_fake_models(tmp_path: Path) -> None:
+    conf = ev.EvalConfig(name="t", experiments=["e1", "e7", "e8"], use_classifier=False)
+    report = ev.run(conf, models=fake_models([5, 5, 5, 5]), cvs=subset(), log=lambda _: None)
+    assert 0 < report.sections["e7"]["summary"]["must_coverage"] <= 1
+    assert set(report.runs) == {"cv-ai-01", "cv-ai-02"}
+    path = ev.write_report(report, tmp_path)
+    text = path.read_text(encoding="utf-8")
+    assert "E7 Chất lượng rubric" in text and "E8 Chất lượng chấm" in text
+    assert ev.main(["--agreement", str(path.with_suffix(".json"))]) == 0

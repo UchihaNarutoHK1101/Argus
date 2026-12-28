@@ -1,0 +1,5 @@
+# E7 on the rubrics in data/jds/rubrics/. No LLM: finishes in seconds.
+name: rubric
+experiments: [e7]
+use_classifier: false
+use_judge: false

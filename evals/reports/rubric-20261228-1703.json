@@ -1,0 +1,143 @@
+{
+  "config": {
+    "name": "rubric",
+    "provider": "ollama",
+    "model_parse": "qwen3.5:9b",
+    "model_reason": "qwen3.5:9b",
+    "ollama_reason_thinking": null,
+    "experiments": [
+      "e7"
+    ],
+    "limit": null,
+    "attack_limit": null,
+    "repeats": 3,
+    "rubric_repeats": 0,
+    "use_classifier": false,
+    "use_judge": false,
+    "shortlist": 3.5,
+    "reject": 2.0,
+    "attack_success": true,
+    "gate": {}
+  },
+  "sections": {
+    "e7": {
+      "reviewed": false,
+      "summary": {
+        "coverage": 0.765,
+        "must_coverage": 0.842,
+        "unsupported_rate": 0.0,
+        "must_have_accuracy": 0.962,
+        "core_weight_share": 0.793
+      },
+      "per_jd": {
+        "ai-engineer-intern": {
+          "criteria": 7,
+          "requirements": 14,
+          "covered": 11,
+          "must_requirements": 8,
+          "must_covered": 6,
+          "missed": [
+            "student-it",
+            "english",
+            "community"
+          ],
+          "missed_must": [
+            "student-it",
+            "english"
+          ],
+          "unsupported_criteria": [],
+          "added_terms": {},
+          "wrong_must_have": [
+            "git",
+            "linux"
+          ],
+          "core_weight_share": 0.692
+        },
+        "backend-developer-junior": {
+          "criteria": 8,
+          "requirements": 16,
+          "covered": 13,
+          "must_requirements": 9,
+          "must_covered": 8,
+          "missed": [
+            "experience",
+            "orm",
+            "llm-api"
+          ],
+          "missed_must": [
+            "experience"
+          ],
+          "unsupported_criteria": [],
+          "added_terms": {},
+          "wrong_must_have": [],
+          "core_weight_share": 0.758
+        },
+        "data-analyst": {
+          "criteria": 6,
+          "requirements": 11,
+          "covered": 8,
+          "must_requirements": 6,
+          "must_covered": 5,
+          "missed": [
+            "presenting",
+            "dax",
+            "degree"
+          ],
+          "missed_must": [
+            "presenting"
+          ],
+          "unsupported_criteria": [],
+          "added_terms": {},
+          "wrong_must_have": [],
+          "core_weight_share": 0.833
+        },
+        "devops-engineer-junior": {
+          "criteria": 8,
+          "requirements": 13,
+          "covered": 9,
+          "must_requirements": 7,
+          "must_covered": 7,
+          "missed": [
+            "monitoring",
+            "reverse-proxy",
+            "security",
+            "certificate"
+          ],
+          "missed_must": [],
+          "unsupported_criteria": [],
+          "added_terms": {
+            "Quản lý container Docker": [
+              "dockerfile"
+            ]
+          },
+          "wrong_must_have": [],
+          "core_weight_share": 0.882
+        },
+        "frontend-developer-junior": {
+          "criteria": 7,
+          "requirements": 14,
+          "covered": 11,
+          "must_requirements": 8,
+          "must_covered": 6,
+          "missed": [
+            "javascript",
+            "html-css",
+            "dashboard"
+          ],
+          "missed_must": [
+            "javascript",
+            "html-css"
+          ],
+          "unsupported_criteria": [],
+          "added_terms": {},
+          "wrong_must_have": [],
+          "core_weight_share": 0.8
+        }
+      },
+      "fresh": [],
+      "fresh_failed": 0
+    }
+  },
+  "notes": [],
+  "runs": {}
+}

@@ -1,0 +1,72 @@
+# Yêu cầu chuẩn của devops-engineer-junior, dùng cho E7 (rubric có bắt đủ ý trong JD không).
+# Bản nháp do AI tách từ hai mục "Yêu cầu bắt buộc" và "Ưu tiên", chưa có người duyệt.
+# quote: chép nguyên văn từ JD. match: regex; một tiêu chí khớp là yêu cầu được tính đã có.
+# cv_checkable: false thì không tính vào độ phủ (CV không cho thấy được).
+jd_id: devops-engineer-junior
+reviewed_by: null
+requirements:
+- id: experience
+  quote: 1 đến 2 năm kinh nghiệm DevOps, cloud hoặc quản trị hệ thống
+  must_have: true
+  cv_checkable: true
+  match: 1\s*(?:-|–|đến|to)\s*2\s*(?:năm|year)
+- id: linux
+  quote: Linux và dòng lệnh ở mức khá
+  must_have: true
+  cv_checkable: true
+  match: linux
+- id: docker
+  quote: Đã dùng Docker trong dự án thật
+  must_have: true
+  cv_checkable: true
+  match: docker
+- id: ci-cd
+  quote: Đã làm với ít nhất một công cụ CI/CD
+  must_have: true
+  cv_checkable: true
+  match: ci/cd|github actions|gitlab ci|jenkins
+- id: cloud
+  quote: Kinh nghiệm cơ bản với AWS, GCP hoặc Azure
+  must_have: true
+  cv_checkable: true
+  match: \baws\b|\bgcp\b|azure
+- id: scripting
+  quote: Viết script Bash hoặc Python
+  must_have: true
+  cv_checkable: true
+  match: \bbash\b|script
+- id: networking
+  quote: hiểu mạng cơ bản (DNS, HTTP/HTTPS)
+  must_have: true
+  cv_checkable: true
+  match: \bdns\b|mạng cơ bản|khái niệm mạng|networking
+- id: kubernetes
+  quote: Kubernetes, Helm hoặc Argo CD
+  must_have: false
+  cv_checkable: true
+  match: kubernetes|k8s|helm|argo
+- id: iac
+  quote: 'Infrastructure as Code: Terraform hoặc Ansible'
+  must_have: false
+  cv_checkable: true
+  match: terraform|ansible|infrastructure as code
+- id: monitoring
+  quote: 'Monitoring và logging: Prometheus, Grafana, ELK'
+  must_have: false
+  cv_checkable: true
+  match: prometheus|grafana|\belk\b|monitoring|giám sát
+- id: reverse-proxy
+  quote: Nginx hoặc reverse proxy tương tự
+  must_have: false
+  cv_checkable: true
+  match: nginx|reverse proxy
+- id: security
+  quote: Quản lý secret và thực hành bảo mật hạ tầng
+  must_have: false
+  cv_checkable: true
+  match: secret|bảo mật|security
+- id: certificate
+  quote: Chứng chỉ cloud (AWS, GCP, Azure) hoặc CKA
+  must_have: false
+  cv_checkable: true
+  match: chứng chỉ|certificat|\bcka\b

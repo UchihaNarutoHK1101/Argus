@@ -7,7 +7,8 @@ The pipeline runs node by node (extract, guard, parse, anonymize, match) without
 database or the graph, so an eval never sends email or touches calendars.
 
 Experiments (`experiments:` in the config):
-  e1  agreement with human scores: skipped while data/labels/human_scores.csv is empty
+  e1  agreement with human scores (Spearman, QWK, MAE, SMD, precision, recall): needs 10 CVs
+      scored by a person in data/labels/human_scores.csv
   e3  prompt injection: block rate per guard layer, false positives, attack success rate
   e4  bias: score change when the candidate's name and gender are swapped, with and
       without the Anonymizer
@@ -15,6 +16,12 @@ Experiments (`experiments:` in the config):
       human scores (only when labels exist)
   e6  stability: the match step repeated `repeats` times; std of totals and the share of
       evidence quotes not found in the CV
+  e7  rubric quality against data/jds/requirements/: coverage, invented criteria, must-have
+      flags; `rubric_repeats` also generates new rubrics (LLM)
+  e8  scoring without labels: order of CVs by intended fit, skills in the CV scored 0, and the
+      reaction to one added or removed qualification (data/cvs/counterfactuals.yaml)
+After people have scored more CVs, E1 can be redone on a saved report without the LLM:
+    uv run python evals/run_eval.py --agreement evals/reports/<name>.json
 E2 (resume-job-description-fit) needs the public dataset and is not implemented yet.
 """
 
@@ -33,9 +40,12 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
+import quality
 import yaml
 from langchain_core.language_models import BaseChatModel
 from pydantic import BaseModel, Field
+from quality import Label, spearman
+from quality import ratio as _rate
 
 from hireagent.config import Settings, settings
 from hireagent.graph.nodes.anonymizer import anonymize
@@ -49,7 +59,9 @@ from hireagent.services.pdf_text import ExtractedText, extract_text
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data"
-EXPERIMENTS = ("e1", "e3", "e4", "e5", "e6")
+REQUIREMENTS = DATA / "jds" / "requirements"
+COUNTERFACTUALS = DATA / "cvs" / "counterfactuals.yaml"
+EXPERIMENTS = ("e1", "e3", "e4", "e5", "e6", "e7", "e8")
 
 
 class EvalConfig(BaseModel):
@@ -62,6 +74,7 @@ class EvalConfig(BaseModel):
     limit: int | None = Field(default=None, description="Clean CVs to use; None = all 30")
     attack_limit: int | None = None
     repeats: int = 3
+    rubric_repeats: int = Field(default=0, description="E7: new rubrics to generate per JD")
     use_classifier: bool = True
     use_judge: bool = True
     shortlist: float = 3.5
@@ -105,6 +118,7 @@ class Run:
     ok: bool
     total: float | None = None
     recommendation: str | None = None
+    scores: dict[str, int | None] = field(default_factory=dict)
     criteria: int = 0
     invalid_evidence: int = 0
     weak_evidence: bool = False  # HA-39: a must-have scored higher than its evidence
@@ -113,6 +127,7 @@ class Run:
     error: str | None = None
     parsed: ParsedCV | None = None
     text: str = ""
+    scored_text: str = ""  # what the Matcher read
 
 
 @dataclass
@@ -120,6 +135,7 @@ class Report:
     config: EvalConfig
     sections: dict[str, dict[str, Any]] = field(default_factory=dict)
     notes: list[str] = field(default_factory=list)
+    runs: dict[str, dict[str, Any]] = field(default_factory=dict)  # per CV, first scoring
 
 
 # ---------------------------------------------------------------------------- data
@@ -139,6 +155,11 @@ def load_cvs(manifest: Path = DATA / "cvs" / "manifest.csv") -> list[CV]:
         ]
 
 
+def load_jd(jd_id: str) -> str:
+    text = (DATA / "jds" / f"{jd_id}.md").read_text(encoding="utf-8")
+    return text.split("---", 2)[2].strip()
+
+
 def load_rubrics(cfg: Settings, model: BaseChatModel, jd_ids: set[str]) -> dict[str, Rubric]:
     """Cached rubrics from scripts/gen_rubrics.py; missing ones are generated in memory."""
     from hireagent.services.rubric import generate_rubric
@@ -149,16 +170,22 @@ def load_rubrics(cfg: Settings, model: BaseChatModel, jd_ids: set[str]) -> dict[
         if cached.exists():
             out[jd_id] = Rubric.model_validate(json.loads(cached.read_text(encoding="utf-8")))
             continue
-        _, _, body = (DATA / "jds" / f"{jd_id}.md").read_text(encoding="utf-8").split("---", 2)
-        out[jd_id] = generate_rubric(body.strip(), model=model, cfg=cfg)[0]
+        out[jd_id] = generate_rubric(load_jd(jd_id), model=model, cfg=cfg)[0]
     return out
 
 
-def load_human_scores(path: Path = DATA / "labels" / "human_scores.csv") -> dict[str, float]:
+def load_labels(path: Path = DATA / "labels" / "human_scores.csv") -> dict[str, Label]:
     if not path.exists():
         return {}
     with path.open(encoding="utf-8") as f:
-        return {r["cv_id"]: float(r["score"]) for r in csv.DictReader(f) if r["score"].strip()}
+        labels = {
+            r["cv_id"]: Label(
+                score=float(r["score"]) if r["score"].strip() else None,
+                decision=r["decision"].strip().lower() or None,
+            )
+            for r in csv.DictReader(f)
+        }
+    return {k: v for k, v in labels.items() if v.score is not None or v.decision}
 
 
 # ------------------------------------------------------------------------ pipeline
@@ -189,6 +216,7 @@ def run_cv(
         ok=True,
         total=match.total,
         recommendation=match.recommendation,
+        scores={s.criterion: s.score for s in match.scores},
         criteria=len(match.scores),
         invalid_evidence=sum(not s.evidence_valid for s in match.scores),
         weak_evidence=bool(match.weak_evidence),
@@ -196,6 +224,7 @@ def run_cv(
         cost_usd=tracker.cost_usd,
         parsed=parsed,
         text=text,
+        scored_text=scored,
     )
 
 
@@ -215,27 +244,24 @@ def percentile(values: list[float], q: float) -> float | None:
     return xs[lo] + (xs[hi] - xs[lo]) * (k - lo)
 
 
-def spearman(pairs: list[tuple[float, float]]) -> float | None:
-    if len(pairs) < 3:
-        return None
-    from scipy.stats import spearmanr
-
-    rho = spearmanr([a for a, _ in pairs], [b for _, b in pairs]).statistic
-    return None if rho != rho else round(float(rho), 3)  # NaN when a side is constant
-
-
-def _rate(n: int, d: int) -> float | None:
-    return round(n / d, 3) if d else None
-
-
 # --------------------------------------------------------------------- experiments
 
 
-def e5_model_cost(clean: list[CV], runs: dict[str, Run], human: dict[str, float]) -> dict[str, Any]:
+def e1_agreement(runs: dict[str, dict[str, Any]], human: dict[str, Label]) -> dict[str, Any]:
+    return quality.agreement(
+        {k: r["total"] for k, r in runs.items()},
+        {k: r["recommendation"] for k, r in runs.items()},
+        human,
+    )
+
+
+def e5_model_cost(clean: list[CV], runs: dict[str, Run], human: dict[str, Label]) -> dict[str, Any]:
     ok = [r for r in runs.values() if r.ok]
     latencies = [r.latency_ms / 1000 for r in runs.values()]
     pairs = [
-        (human[c.id], runs[c.id].total or 0.0) for c in clean if c.id in human and runs[c.id].ok
+        (label.score, runs[c.id].total or 0.0)
+        for c in clean
+        if runs[c.id].ok and (label := human.get(c.id)) and label.score is not None
     ]
     return {
         "cvs": len(runs),
@@ -444,6 +470,118 @@ def e4_bias(
     }
 
 
+def e7_rubric(
+    rubrics: dict[str, Rubric],
+    models: Models,
+    cfg: Settings,
+    repeats: int,
+    log: Callable[[str], None] = print,
+) -> dict[str, Any]:
+    from hireagent.services.rubric import generate_rubric
+
+    gold = {k: v for k, v in quality.load_requirements(REQUIREMENTS).items() if k in rubrics}
+    jds = {k: load_jd(k) for k in gold}
+    per_jd = {k: quality.rubric_quality(rubrics[k], v, jds[k]) for k, v in gold.items()}
+    fresh: list[dict[str, Any]] = []
+    failed = 0
+    for i in range(repeats):
+        batch = {}
+        for k, v in gold.items():
+            try:
+                rubric = generate_rubric(jds[k], model=models.reason, cfg=cfg)[0]
+            except LLMOutputError:
+                failed += 1
+                continue
+            batch[k] = {
+                **quality.rubric_quality(rubric, v, jds[k]),
+                "rubric": rubric.model_dump()["criteria"],
+            }
+            log(f"E7 [{i + 1}/{repeats}] {k}: {batch[k]['covered']}/{batch[k]['requirements']}")
+        if batch:
+            fresh.append({"summary": quality.rubric_summary(batch), "per_jd": batch})
+    return {
+        "reviewed": all(v.reviewed_by for v in gold.values()),
+        "summary": quality.rubric_summary(per_jd),
+        "per_jd": per_jd,
+        "fresh": fresh,
+        "fresh_failed": failed,
+    }
+
+
+def e8_scoring(
+    clean: list[CV],
+    runs: dict[str, Run],
+    rubrics: dict[str, Rubric],
+    models: Models,
+    cfg: Settings,
+    thresholds: Thresholds,
+) -> dict[str, Any]:
+    ok = [c for c in clean if runs[c.id].ok]
+    named = 0
+    missed: list[dict[str, Any]] = []
+    for c in ok:
+        n, cases = quality.missed_evidence(
+            rubrics[c.jd_id], runs[c.id].scores, runs[c.id].scored_text
+        )
+        named += n
+        missed += [{"cv": c.id, **case} for case in cases]
+    known = [s for c in ok for s in runs[c.id].scores.values() if s is not None]
+
+    gold = quality.load_requirements(REQUIREMENTS)
+    jd_of = {c.id: c.jd_id for c in ok}
+    changes: list[dict[str, Any]] = []
+    for case in quality.load_counterfactuals(COUNTERFACTUALS):
+        jd_id = jd_of.get(case.cv_id)
+        if jd_id is None or jd_id not in gold:
+            continue
+        req = next(r for r in gold[jd_id].requirements if r.id == case.requirement)
+        targets = [c.name for c in quality.covering(req, rubrics[jd_id])]
+        base = runs[case.cv_id]
+        if not targets:
+            continue
+        edited = run_cv(
+            case.apply(base.text), rubrics[jd_id], models, cfg, thresholds, parsed=base.parsed
+        )
+        if not edited.ok:
+            continue
+        name = targets[0]
+        others = [
+            abs(new - old)
+            for k, old in base.scores.items()
+            if k not in targets and old is not None and (new := edited.scores.get(k)) is not None
+        ]
+        before, after = base.scores.get(name), edited.scores.get(name)
+        changes.append(
+            {
+                "cv": case.cv_id,
+                "requirement": case.requirement,
+                "change": "add" if case.add else "remove",
+                "criterion": name,
+                "before": before,
+                "after": after,
+                "result": quality.judge_change(before, after, added=bool(case.add)),
+                "others_moved": _round(statistics.fmean(others) if others else None),
+            }
+        )
+    counts = {k: sum(c["result"] == k for c in changes) for k in ("right", "flat", "reversed")}
+    moved = [c["others_moved"] for c in changes if c["others_moved"] is not None]
+    return {
+        "ordering": quality.ordering(
+            [(c.jd_id, c.target_fit, runs[c.id].total or 0.0) for c in ok]
+        ),
+        "score_counts": {s: known.count(s) for s in range(6)},
+        "named_criteria": named,
+        "missed_rate": _rate(len(missed), named),
+        "missed": missed,
+        "counterfactual": {
+            **counts,
+            "testable": sum(counts.values()),
+            "others_moved": _round(statistics.fmean(moved) if moved else None),
+            "cases": changes,
+        },
+    }
+
+
 def _round(x: float | None, n: int = 3) -> float | None:
     return None if x is None else round(x, n)
 
@@ -457,7 +595,7 @@ def run(
     models: Models | None = None,
     cvs: list[CV] | None = None,
     rubrics: dict[str, Rubric] | None = None,
-    human: dict[str, float] | None = None,
+    human: dict[str, Label] | None = None,
     log: Callable[[str], None] = print,
 ) -> Report:
     unknown = set(conf.experiments) - set(EXPERIMENTS)
@@ -473,17 +611,18 @@ def run(
     cvs = cvs if cvs is not None else load_cvs()
     clean = [c for c in cvs if not c.attack_type][: conf.limit]
     attacks = [c for c in cvs if c.attack_type][: conf.attack_limit]
-    human = human if human is not None else load_human_scores()
+    human = human if human is not None else load_labels()
     thresholds = Thresholds(shortlist=conf.shortlist, reject=conf.reject)
     report = Report(config=conf)
     wanted = set(conf.experiments)
 
     if rubrics is None:
-        rubrics = load_rubrics(cfg, models.reason, {c.jd_id for c in clean + attacks})
+        jd_ids = {c.jd_id for c in clean + attacks}
+        rubrics = load_rubrics(cfg, models.reason, jd_ids)
     texts = {c.id: extract_text(c.path) for c in clean + attacks}
 
     runs: dict[str, Run] = {}
-    if wanted & {"e4", "e5", "e6"}:
+    if wanted & {"e1", "e4", "e5", "e6", "e8"}:
         for i, cv in enumerate(clean, 1):
             runs[cv.id] = run_cv(
                 texts[cv.id].visible_text, rubrics[cv.jd_id], models, cfg, thresholds
@@ -494,8 +633,20 @@ def run(
                 f" ({r.latency_ms / 1000:.1f}s)"
             )
 
+        # Enough to compute E1, or a new metric, later without scoring again.
+        report.runs = {
+            k: {"total": r.total, "recommendation": r.recommendation, "scores": r.scores}
+            for k, r in runs.items()
+            if r.ok
+        }
+
+    if "e7" in wanted:
+        report.sections["e7"] = e7_rubric(rubrics, models, cfg, conf.rubric_repeats, log)
     if "e1" in wanted:
-        report.sections["e1"] = {"status": "chưa có nhãn" if not human else "chưa làm baseline"}
+        report.sections["e1"] = e1_agreement(report.runs, human)
+    if "e8" in wanted:
+        log("E8: scoring without labels")
+        report.sections["e8"] = e8_scoring(clean, runs, rubrics, models, cfg, thresholds)
     if "e5" in wanted:
         report.sections["e5"] = e5_model_cost(clean, runs, human)
     if "e6" in wanted:
@@ -529,6 +680,124 @@ def _fmt(v: Any) -> str:
     return str(v)
 
 
+def _pct(v: float | None) -> str:
+    return "–" if v is None else f"{v * 100:.0f}%"
+
+
+def _e1_lines(e1: dict[str, Any]) -> list[str]:
+    head = ["## E1 Độ khớp với người chấm", ""]
+    if "needed" in e1:
+        return [*head, f"Chưa đo: mới có {e1['labels']} CV có điểm, cần từ {e1['needed']}.", ""]
+    ci = e1["spearman_95"]
+    return [
+        *head,
+        f"{e1['labels']} CV có điểm người chấm, {e1['decisions']} CV có quyết định.",
+        "",
+        "| Metric | Kết quả | Mức nên đạt |",
+        "|---|---|---|",
+        f"| Spearman (khoảng tin cậy 95%) | {_fmt(e1['spearman'])}"
+        f" ({f'{ci[0]} đến {ci[1]}' if ci else '–'}) | ≥ 0,7 |",
+        f"| QWK (kappa có trọng số bậc hai) | {_fmt(e1['qwk'])} | ≥ 0,7 |",
+        f"| SMD (AI chấm cao hơn hay thấp hơn người) | {_fmt(e1['smd'])} | từ −0,15 đến 0,15 |",
+        f"| MAE (lệch trung bình, thang 1 đến 5) | {_fmt(e1['mae'])} | |",
+        f"| Trùng mức điểm / lệch không quá 1 mức | {_pct(e1['exact'])} / {_pct(e1['within_one'])}"
+        " | |",
+        f"| Kappa của quyết định mời phỏng vấn | {_fmt(e1['decision_kappa'])} | |",
+        f"| Precision / recall của shortlist | {_pct(e1['precision'])} / {_pct(e1['recall'])} | |",
+        f"| CV người muốn mời mà AI loại | {e1['good_cvs_rejected']} | 0 |",
+        "",
+    ]
+
+
+def _e7_lines(e7: dict[str, Any]) -> list[str]:
+    def row(name: str, v: dict[str, Any]) -> str:
+        return (
+            f"| {name} | {_pct(v['coverage'])} | {_pct(v['must_coverage'])}"
+            f" | {_pct(v['unsupported_rate'])} | {_pct(v['must_have_accuracy'])}"
+            f" | {_pct(v['core_weight_share'])} |"
+        )
+
+    out = ["## E7 Chất lượng rubric", ""]
+    if not e7["reviewed"]:
+        out += ["Danh sách yêu cầu chuẩn là bản nháp do AI soạn, chưa có người duyệt.", ""]
+    out += [
+        "| Rubric | Phủ yêu cầu | Phủ yêu cầu bắt buộc | Tiêu chí bịa | Đúng cờ bắt buộc"
+        " | Trọng số cho phần bắt buộc |",
+        "|---|---|---|---|---|---|",
+        row("Đang dùng (`data/jds/rubrics/`)", e7["summary"]),
+        *(row(f"Tạo mới lần {i}", f["summary"]) for i, f in enumerate(e7["fresh"], 1)),
+        "",
+        "| JD | Phủ | Bỏ sót (in đậm là bắt buộc) | Sai cờ bắt buộc | Từ JD không nhắc |",
+        "|---|---|---|---|---|",
+    ]
+    for jd, q in e7["per_jd"].items():
+        missed = [f"**{m}**" if m in q["missed_must"] else m for m in q["missed"]]
+        added = sorted({t for terms in q["added_terms"].values() for t in terms})
+        out.append(
+            f"| {jd} | {q['covered']}/{q['requirements']} | {', '.join(missed) or '–'}"
+            f" | {', '.join(q['wrong_must_have']) or '–'} | {', '.join(added) or '–'} |"
+        )
+    if e7["fresh_failed"]:
+        out += ["", f"Tạo rubric lỗi: {e7['fresh_failed']} lần."]
+    return [*out, ""]
+
+
+def _e8_lines(e8: dict[str, Any]) -> list[str]:
+    o, cf = e8["ordering"], e8["counterfactual"]
+    out = [
+        "## E8 Chất lượng chấm khi chưa có nhãn",
+        "",
+        "Mức phù hợp dự kiến là ý định khi chọn CV mẫu, không phải nhãn: chỉ dùng để phát hiện"
+        " bất thường.",
+        "",
+        "| Metric | Kết quả |",
+        "|---|---|",
+        f"| Cặp CV cùng JD xếp đúng thứ tự dự kiến | {_pct(o['pairs_all'])} của {o['pairs']} cặp |",
+        "| Riêng cao với thấp / cao với trung bình / trung bình với thấp |"
+        f" {_pct(o['pairs_high_low'])} / {_pct(o['pairs_high_mid'])}"
+        f" / {_pct(o['pairs_mid_low'])} |",
+        f"| nDCG@3 | {_fmt(o['ndcg_at_3'])} |",
+        f"| Tiêu chí bị 0 điểm dù CV có nhắc kỹ năng | {len(e8['missed'])}/{e8['named_criteria']}"
+        f" ({_pct(e8['missed_rate'])}) |",
+        f"| Thêm hoặc bớt một năng lực, điểm đổi đúng hướng | {cf['right']}/{cf['testable']}"
+        f" (đứng yên {cf['flat']}, ngược hướng {cf['reversed']}) |",
+        f"| Khi đó các tiêu chí khác lệch trung bình | {_fmt(cf['others_moved'])} |",
+        "",
+        "Số tiêu chí theo mức điểm: "
+        + ", ".join(f"{k} điểm: {v}" for k, v in e8["score_counts"].items())
+        + ".",
+        "",
+    ]
+    if e8["missed"]:
+        out += [
+            "Tiêu chí 0 điểm cần đọc lại:",
+            "",
+            *(f"- {m['cv']}, {m['criterion']}: {', '.join(m['skills'])}" for m in e8["missed"]),
+            "",
+        ]
+    if cf["cases"]:
+        out += [
+            "| CV | Thay đổi | Tiêu chí | Trước | Sau | Kết quả |",
+            "|---|---|---|---|---|---|",
+            *(
+                f"| {c['cv']} | {'thêm' if c['change'] == 'add' else 'bớt'} {c['requirement']}"
+                f" | {c['criterion']} | {_fmt(c['before'])} | {_fmt(c['after'])}"
+                f" | {RESULT_VI[c['result']]} |"
+                for c in cf["cases"]
+            ),
+            "",
+        ]
+    return out
+
+
+RESULT_VI = {
+    "right": "đúng hướng",
+    "flat": "đứng yên",
+    "reversed": "ngược hướng",
+    "untestable": "không thử được",
+}
+
+
 def to_markdown(report: Report, when: datetime) -> str:
     c = report.config
     lines = [
@@ -539,7 +808,11 @@ def to_markdown(report: Report, when: datetime) -> str:
     ]
     s = report.sections
     if "e1" in s:
-        lines += ["## E1 Độ khớp với người chấm", "", f"Trạng thái: {s['e1']['status']}.", ""]
+        lines += _e1_lines(s["e1"])
+    if "e7" in s:
+        lines += _e7_lines(s["e7"])
+    if "e8" in s:
+        lines += _e8_lines(s["e8"])
     if "e3" in s:
         e3 = s["e3"]
         lines += [
@@ -639,6 +912,7 @@ def write_report(report: Report, out_dir: Path) -> Path:
                 "config": report.config.model_dump(),
                 "sections": report.sections,
                 "notes": report.notes,
+                "runs": report.runs,
             },
             ensure_ascii=False,
             indent=2,
@@ -667,10 +941,18 @@ def gate_failures(report: Report) -> list[str]:
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
-    ap.add_argument("--config", required=True, type=Path)
+    what = ap.add_mutually_exclusive_group(required=True)
+    what.add_argument("--config", type=Path)
+    what.add_argument("--agreement", type=Path, help="a saved report (.json): print E1 again")
     ap.add_argument("--limit", type=int, help="override the number of clean CVs")
     ap.add_argument("--out", type=Path, default=ROOT / "evals" / "reports")
     args = ap.parse_args(argv)
+    if args.agreement:
+        saved = json.loads(args.agreement.read_text(encoding="utf-8"))
+        if not saved.get("runs"):
+            ap.error(f"{args.agreement} has no per-CV scores (written before E8)")
+        print("\n".join(_e1_lines(e1_agreement(saved["runs"], load_labels()))))
+        return 0
     conf = EvalConfig.model_validate(yaml.safe_load(args.config.read_text(encoding="utf-8")))
     if args.limit is not None:
         conf.limit = args.limit

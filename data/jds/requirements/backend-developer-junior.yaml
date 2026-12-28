@@ -1,0 +1,87 @@
+# Yêu cầu chuẩn của backend-developer-junior, dùng cho E7 (rubric có bắt đủ ý trong JD không).
+# Bản nháp do AI tách từ hai mục "Yêu cầu bắt buộc" và "Ưu tiên", chưa có người duyệt.
+# quote: chép nguyên văn từ JD. match: regex; một tiêu chí khớp là yêu cầu được tính đã có.
+# cv_checkable: false thì không tính vào độ phủ (CV không cho thấy được).
+jd_id: backend-developer-junior
+reviewed_by: null
+requirements:
+- id: experience
+  quote: 1 đến 2 năm kinh nghiệm backend
+  must_have: true
+  cv_checkable: true
+  match: (?:1|một)\s*(?:-|–|đến|to)\s*2\s*(?:năm|year)|năm kinh nghiệm|years? of
+- id: python
+  quote: Python vững
+  must_have: true
+  cv_checkable: true
+  match: python
+- id: async
+  quote: hiểu async/await
+  must_have: true
+  cv_checkable: true
+  match: async|bất đồng bộ
+- id: rest-api
+  quote: Đã xây REST API
+  must_have: true
+  cv_checkable: true
+  match: rest(?:ful)?\s*api
+- id: external-api
+  quote: gọi API bên ngoài
+  must_have: true
+  cv_checkable: true
+  match: api bên ngoài|external api|third.party|httpx|requests|webhook
+- id: sql
+  quote: 'SQL: JOIN, index, transaction'
+  must_have: true
+  cv_checkable: true
+  match: \bsql\b
+- id: relational-db
+  quote: đã làm với một cơ sở dữ liệu quan hệ
+  must_have: true
+  cv_checkable: true
+  match: dữ liệu quan hệ|relational|postgres|mysql
+- id: git-pr
+  quote: Git và quy trình pull request
+  must_have: true
+  cv_checkable: true
+  match: \bgit\b|pull request
+- id: tests
+  quote: Có viết test tự động
+  must_have: true
+  cv_checkable: true
+  match: pytest|test tự động|unit test|automated test
+- id: web-framework
+  quote: Đã dùng FastAPI, Django hoặc Flask trong dự án thật
+  must_have: false
+  cv_checkable: true
+  match: fastapi|django|flask
+- id: orm
+  quote: SQLAlchemy, Alembic hoặc ORM tương tự
+  must_have: false
+  cv_checkable: true
+  match: sqlalchemy|alembic|\borm\b
+- id: docker
+  quote: Docker
+  must_have: false
+  cv_checkable: true
+  match: docker
+- id: ci-cd
+  quote: CI/CD (GitHub Actions, GitLab CI)
+  must_have: false
+  cv_checkable: true
+  match: ci/cd|github actions|gitlab ci
+- id: redis-queue
+  quote: Redis, hàng đợi tác vụ
+  must_have: false
+  cv_checkable: true
+  match: redis|celery|hàng đợi|task queue
+- id: auth
+  quote: Hiểu xác thực JWT, OAuth2 và rate limiting
+  must_have: false
+  cv_checkable: true
+  match: jwt|oauth|xác thực|rate limit
+- id: llm-api
+  quote: Đã tích hợp API của LLM
+  must_have: false
+  cv_checkable: true
+  match: \bllm\b|openai|anthropic
