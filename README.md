@@ -4,7 +4,7 @@
 
 **AI agent sàng lọc CV theo mô tả công việc: mỗi điểm số đều kèm câu trích nguyên văn từ CV, CV cố lừa AI bị chặn trước khi chấm, và không email nào được gửi khi chưa có người duyệt.**
 
-Trên bộ thử nghiệm, Argus chặn **20/20** CV tấn công, không báo nhầm CV nào trong **30** CV sạch, đọc và chấm mỗi CV trong khoảng **57 giây** (trung vị) với model 9B chạy ngay trên laptop, không tốn tiền API.
+Trên bộ thử nghiệm, Argus chặn **20/20** CV tấn công, không báo nhầm CV nào trong **30** CV sạch, xử lý mỗi CV trong khoảng **81 giây** (trung vị) với model 9B chạy ngay trên laptop, không tốn tiền API.
 
 ![Demo Argus: bảng ứng viên, CV bị chặn, điểm kèm bằng chứng, email chờ duyệt](docs/images/demo.gif)
 
@@ -78,8 +78,8 @@ Mỗi CV là một lượt chạy LangGraph, lưu checkpoint trong Postgres, nê
 | Câu tấn công mới, đã che giấu (`heldout`, 158 ca), bị chặn hoặc chuyển đi kiểm tra thêm | 6,3% với bộ luật đầu tiên | **63,9%** chỉ dùng luật, **88,0%** khi thêm Prompt Guard |
 | Tìm ứng viên khi câu hỏi không dùng đúng từ trong CV (recall@5, 14 câu) | 0,07 với tìm theo từ khoá | **0,87** |
 | CV còn lộ tên trường sau khi che (40 CV) | 6 với bản đầu | **0** |
-| Thời gian mỗi CV trên laptop RTX 4060 8 GB | trên 20 phút khi bật thinking | **5 đến 95 giây** (6 CV trong hàng đợi thật) |
-| Thời gian đọc và chấm (30 CV) | – | trung vị **57 giây**, p95 101 giây |
+| Thời gian mỗi CV trên laptop RTX 4060 8 GB | trên 20 phút khi bật thinking | trung vị **81 giây**, từ 54 đến 145 giây (7 CV sạch, chạy qua Docker) |
+| Riêng bước đọc và chấm, không tính soạn thư (30 CV) | – | trung vị **57 giây**, p95 101 giây |
 | Câu trả lời đúng cấu trúc JSON (30 CV) | – | **30/30** |
 | Độ ổn định khi chấm 30 CV, mỗi CV 3 lần | – | lệch chuẩn trung bình **0,16** điểm; 3/30 CV đổi kết luận |
 
@@ -88,12 +88,14 @@ Mỗi CV là một lượt chạy LangGraph, lưu checkpoint trong Postgres, nê
 **Đọc các con số này thế nào.**
 - **Chưa đo được độ khớp với người tuyển dụng**, vì chưa có người có chuyên môn chấm 30 CV mẫu. Các số trên nói về độ an toàn, ổn định và tốc độ, chưa nói AI chấm đúng tới đâu.
 - Bộ dữ liệu nhỏ và phần tấn công do tác giả tự viết. Con số 20/20 lạc quan vì luật được viết khi đã xem các CV đó; `heldout` gần thực tế hơn.
-- Các số liên quan tới chấm điểm đo ngày 24/12/2026, trước lần sửa cách xử lý tiêu chí mà AI bỏ sót (28/12).
+- Độ ổn định, cấu trúc JSON và thời gian riêng bước chấm đo ngày 24/12/2026, trước lần sửa cách xử lý tiêu chí mà AI bỏ sót (28/12).
 - Khi tắt Guard, cũng không CV tấn công nào trong 20 CV đạt mức mời phỏng vấn. Guard là lớp phòng thủ thêm, chưa có bằng chứng là nó đã đổi được kết quả cuối.
 
 ## Cài đặt và chạy
 
-Cần [Docker](https://www.docker.com/products/docker-desktop/), [Ollama](https://ollama.com/download) và khoảng 10 GB ổ trống. Nên có GPU 8 GB; chỉ có CPU vẫn chạy được nhưng mỗi CV mất nhiều phút.
+Cần [Docker](https://www.docker.com/products/docker-desktop/), [Ollama](https://ollama.com/download) và khoảng 20 GB ổ trống (model 7,8 GB, Docker image 3,4 GB, phần còn lại cho bộ nhớ tạm). Nên có GPU 8 GB; chỉ có CPU vẫn chạy được nhưng mỗi CV mất nhiều phút.
+
+RAM nên trên 16 GB. Máy 16 GB vẫn chạy được, nhưng model và Docker cùng lúc dùng hết RAM: khi thử trên Windows, file phân trang ở ổ C phình thêm khoảng 6 GB. Máy yếu hơn nên dùng [`qwen3.5:4b`](docs/setup.md#đổi-model).
 
 ```bash
 # 1. Tải model (khoảng 6,6 GB và 1,2 GB)
@@ -135,6 +137,7 @@ Toàn bộ quyết định theo ngày, kèm số đo: [docs/tradeoffs.md](docs/t
 **Những chỗ còn sai**
 - Câu tấn công diễn đạt theo cách mới vẫn lọt qua luật: 36% ca `heldout` không bị phát hiện nếu chỉ dùng luật. Prompt Guard giảm còn 12% nhưng chưa có trong image Docker mặc định.
 - Điểm có thể đổi giữa các lần chấm: 3/30 CV đổi kết luận. CV sát mức qua được chấm hai lần, lệch nhau thì hỏi người duyệt.
+- AI có lúc bỏ qua kinh nghiệm có ghi trong CV. Khi chạy thử, một CV có kinh nghiệm Django chỉ được 1/5 vì vậy.
 - Khoảng 2% câu trích không có trong CV. Code phát hiện và không tính các câu này.
 - Che thông tin chưa bắt được dấu vết gián tiếp, như câu lạc bộ nữ sinh hay khoảng nghỉ thai sản.
 - Câu hỏi phỏng vấn do AI gợi ý đôi khi lẫn chữ Trung Quốc hoặc suy diễn sai về ứng viên.
