@@ -2,7 +2,7 @@
 
 Totals are computed again from the criterion scores with the rubric the job has now, so changed
 weights count. CVs scored with other criteria cannot be compared and are left out, and so are
-CVs the Guard flagged.
+CVs with a criterion the model failed to score and CVs the Guard flagged.
 """
 
 from collections.abc import Sequence
@@ -54,6 +54,7 @@ class Calibration(BaseModel):
     levels: list[Level]
     cvs: list[ScoredCV]
     outdated: int  # scored with other criteria than the rubric has now
+    incomplete: int  # the model failed to score a criterion, so the total is only a minimum
 
 
 def matches(cvs: Sequence[ScoredCV], level: float) -> int:
@@ -78,10 +79,11 @@ def best_level(cvs: Sequence[ScoredCV]) -> float:
     return nearest[len(nearest) // 2]
 
 
-def scored_cvs(session: Session, job: Job) -> tuple[list[ScoredCV], int]:
-    """(CVs scored with the current criteria, number of CVs scored with other ones)."""
+def scored_cvs(session: Session, job: Job) -> tuple[list[ScoredCV], int, int]:
+    """(CVs scored with the current criteria, number scored with other ones, number missing a
+    score)."""
     if not job.rubric:
-        return [], 0
+        return [], 0, 0
     rubric = Rubric.model_validate({"criteria": job.rubric})
     names = {c.name for c in rubric.criteria}
     rows = session.execute(
@@ -93,10 +95,13 @@ def scored_cvs(session: Session, job: Job) -> tuple[list[ScoredCV], int]:
         .order_by(Application.id, Score.created_at.desc())
     ).all()
     cvs: list[ScoredCV] = []
-    outdated = 0
+    outdated = incomplete = 0
     for app, cand, per_criterion in rows:
         if set(per_criterion) != names:
             outdated += 1
+            continue
+        if any(s["score"] is None for s in per_criterion.values()):
+            incomplete += 1
             continue
         scores = [CriterionScore(criterion=n, **s) for n, s in per_criterion.items()]
         total, weak_must = total_and_weak_must(scores, rubric, Thresholds().must_have_min)
@@ -111,11 +116,15 @@ def scored_cvs(session: Session, job: Job) -> tuple[list[ScoredCV], int]:
             )
         )
     # Not by score: the order should not tell the recruiter what to answer.
-    return sorted(cvs, key=lambda c: (c.name or c.file or "", c.application_id)), outdated
+    return (
+        sorted(cvs, key=lambda c: (c.name or c.file or "", c.application_id)),
+        outdated,
+        incomplete,
+    )
 
 
 def calibration(session: Session, job: Job) -> Calibration:
-    cvs, outdated = scored_cvs(session, job)
+    cvs, outdated, incomplete = scored_cvs(session, job)
     labelled = [c for c in cvs if c.label is not None]
     enough = len(labelled) >= MIN_LABELS and len({c.label for c in labelled}) == 2
     suggested = best_level(labelled) if enough else None
@@ -140,4 +149,5 @@ def calibration(session: Session, job: Job) -> Calibration:
         ],
         cvs=cvs,
         outdated=outdated,
+        incomplete=incomplete,
     )

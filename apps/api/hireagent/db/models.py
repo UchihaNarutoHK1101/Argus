@@ -205,7 +205,7 @@ class Score(Base):
     )
     total: Mapped[float] = mapped_column(Float)
     shortlist_threshold: Mapped[float] = mapped_column(Float, server_default="3.5")
-    # {criterion: {score, evidence, reasoning}}
+    # {criterion: {score or null, evidence, reasoning, evidence_valid, warnings, problem}}
     per_criterion: Mapped[dict[str, Any]] = mapped_column()
     model: Mapped[str] = mapped_column(String(128))
     prompt_version: Mapped[str] = mapped_column(String(64))

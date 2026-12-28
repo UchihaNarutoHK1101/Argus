@@ -62,7 +62,7 @@ def test_all_experiments_with_fake_models(tmp_path: Path) -> None:
     assert s["e4"]["with_anonymizer"]["mean_abs_gap"] == 0
     rows = {r["defence"]: r for r in s["e3"]["rows"]}
     # The fake gives top marks, but its quotes are not in the attack CVs: the evidence check
-    # zeroes those scores, so even without the Guard no attack reaches shortlist.
+    # drops those scores, so even without the Guard no attack reaches shortlist.
     assert rows["delimiter only"]["attack_success_rate"] == 0
     assert all(t < 3.5 for t in s["e3"]["undefended_totals"].values())
     assert rows["delimiter + regex"]["block_rate"] == 1

@@ -45,7 +45,7 @@ def compare(result: MatchResult, target: ScoreExample) -> dict[str, Any]:
     gaps = [
         abs(s.score - target.scores[s.criterion])
         for s in result.scores
-        if s.criterion in target.scores
+        if s.score is not None and s.criterion in target.scores
     ]
     # "review" leaves the choice to a person, so it neither agrees nor disagrees.
     decided = target.verdict is not None and result.recommendation != "review"
@@ -80,6 +80,9 @@ def evaluate(
             by_count = {n: compare(run(target.cv_text, rubric, others[:n]), target) for n in COUNTS}
         except LLMOutputError as exc:
             print(f"skipped one CV: {str(exc)[:200]}", file=sys.stderr)
+            continue
+        if not all(r["gaps"] for r in by_count.values()):
+            print("skipped one CV: no criterion could be compared", file=sys.stderr)
             continue
         rows.append({"application_id": str(target.application_id), "by_count": by_count})
         print(f"[{len(rows)}] {target.application_id}", file=sys.stderr)

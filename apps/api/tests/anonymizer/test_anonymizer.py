@@ -126,3 +126,57 @@ def test_accentless_name_variant_is_masked() -> None:
     parsed = ParsedCV.empty().model_copy(update={"full_name": "Trịnh Thị Hồng"})
     out, _ = anonymize_text("Trinh Thi Hong - CV. Contact Trịnh  Thị Hồng.", parsed)
     assert "Hong" not in out and "Hồng" not in out
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Backend Developer 2020 - 2024",
+        "Lập trình viên 2019-2023",
+        "09-2021 - 06-2023",
+        "2021-09 - 2023-06",
+        "2018 - 2020 2020 - 2022",
+        "GPA 3.52 2022 - 2026",
+        "Advocate 2012-08-16 – Present",
+        "xử lý 10.000.000 bản ghi",
+        "tăng doanh thu 1.200.000.000 đồng",
+        "lương 5.000.000 - 10.000.000 đồng",
+        "100 000 000 requests",
+    ],
+)
+def test_dates_and_amounts_are_not_phone_numbers(text: str) -> None:
+    assert anonymize_text(text, ParsedCV.empty()) == (text, {})
+
+
+@pytest.mark.parametrize(
+    "phone",
+    [
+        "0912 345 678",
+        "0912.345.678",
+        "0912 - 345 - 678",
+        "84 912 345 678",
+        "84.912.345.678",
+        "+84 (0) 912 345 678",
+        "028 3822 1234",
+        "9123 4567",
+        "415-555-2671",
+        "612 345 678",
+        "98765 43210",
+    ],
+)
+def test_phone_formats_are_masked(phone: str) -> None:
+    assert anonymize_text(f"Tel {phone}.", ParsedCV.empty())[0] == "Tel [PHONE]."
+
+
+def test_an_id_card_number_is_not_an_amount() -> None:
+    assert "123.456.789" not in anonymize_text("CMND 123.456.789", ParsedCV.empty())[0]
+
+
+def test_phone_next_to_a_date_range_is_masked_alone() -> None:
+    out, _ = anonymize_text("2020 - 2024 0912 345 678", ParsedCV.empty())
+    assert out == "2020 - 2024 [PHONE]"
+
+
+@pytest.mark.parametrize("day", ["12.05.2002", "2002-05-12"])
+def test_a_lone_full_date_may_be_a_birthday(day: str) -> None:
+    assert "2002" not in anonymize_text(f"Hà Nội\n{day}\nSinh viên", ParsedCV.empty())[0]

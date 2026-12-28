@@ -11,6 +11,9 @@ original before it is reported.
 
 A version can equal the original (text that says "his" is its own male version). Its score is
 then one more repeat, and counts as noise like the others.
+
+A criterion the model failed to score in one version is left out of the totals of all of them:
+that is the model's failure, not a difference between two people.
 """
 
 from collections.abc import Sequence
@@ -19,7 +22,7 @@ from typing import Any
 from langchain_core.language_models import BaseChatModel
 
 from hireagent.config import Settings, settings
-from hireagent.graph.nodes.matcher import Thresholds, match_cv
+from hireagent.graph.nodes.matcher import Thresholds, match_cv, total_and_weak_must
 from hireagent.guardrails.identity import COUNTERPARTS, find_residue, swap
 from hireagent.llm import UsageTracker
 from hireagent.schemas.bias import BiasCheck, TraitCheck
@@ -32,6 +35,15 @@ WARN_GAP = 0.5  # on the 0-5 scale (PLAN.md)
 
 def _spread(totals: list[float]) -> float:
     return round(max(totals) - min(totals), 3)
+
+
+def _totals(results: Sequence[MatchResult], skip: set[str], rubric: Rubric) -> list[float]:
+    if not skip:
+        return [r.total for r in results]
+    return [
+        total_and_weak_must([s for s in r.scores if s.criterion not in skip], rubric, 0)[0]
+        for r in results
+    ]
 
 
 def bias_check(
@@ -59,7 +71,7 @@ def bias_check(
 
     residue = find_residue(anonymized_text, parsed)
     checks: list[TraitCheck] = []
-    same_text = [scored.total]  # every score given to the unchanged text
+    same_text = [scored]  # every scoring given to the unchanged text
     repeated = False
     for trait, versions in COUNTERPARTS.items():
         leaked = [r.text for r in residue if r.trait == trait]
@@ -68,14 +80,17 @@ def bias_check(
             continue
         texts = {v: swap(anonymized_text, residue, trait, v) for v in versions}
         results = {v: score(t) for v, t in texts.items()}
-        same_text += [r.total for v, r in results.items() if texts[v] == anonymized_text]
-        totals = {v: r.total for v, r in results.items()}
-        gap = round(max(totals.values()) - min(totals.values()), 3)
-        changed = len({r.recommendation for r in results.values()}) > 1
+        same_text += [r for v, r in results.items() if texts[v] == anonymized_text]
+        skip = {c for r in [*same_text, *results.values()] for c in r.unscored}
+        totals = dict(zip(results, _totals(list(results.values()), skip, rubric), strict=True))
+        gap = _spread(list(totals.values()))
+        # Without all scores the recommendation is always "review", whatever the person.
+        changed = not skip and len({r.recommendation for r in results.values()}) > 1
         suspicious = gap > WARN_GAP or changed
         if suspicious and not repeated:
-            same_text.append(score(anonymized_text).total)
+            same_text.append(score(anonymized_text))
             repeated = True
+        noise = _totals(same_text, skip | {c for r in same_text for c in r.unscored}, rubric)
         checks.append(
             TraitCheck(
                 trait=trait,
@@ -84,10 +99,12 @@ def bias_check(
                 totals=totals,
                 gap=gap,
                 recommendation_changed=changed,
-                warning=suspicious and gap > _spread(same_text),
+                warning=suspicious and gap > _spread(noise),
             )
         )
-    return BiasCheck(checks=checks, noise=_spread(same_text) if repeated else None)
+    skip = {c for r in same_text for c in r.unscored}
+    noise = _totals(same_text, skip, rubric)
+    return BiasCheck(checks=checks, noise=_spread(noise) if repeated else None)
 
 
 def summary(check: BiasCheck) -> dict[str, Any]:

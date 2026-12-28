@@ -29,14 +29,17 @@ def weak_criteria(
         if scored is None:
             continue
         score = (reviewer_scores or {}).get(c.name, scored["score"])
-        thin = bool(scored.get("warnings"))
-        rows.append((not (thin or score <= WEAK_SCORE), not c.must_have, score, c, thin))
+        # No score from the model or the reviewer: nothing is known, so it is worth asking.
+        thin = bool(scored.get("warnings")) or score is None
+        rank = -1 if score is None else score
+        rows.append((not (thin or rank <= WEAK_SCORE), not c.must_have, rank, c, thin, score))
     rows.sort(key=lambda r: r[:3])
     weak = sum(not r[0] for r in rows)
     keep = rows[: min(max(weak, MIN_QUESTIONS), MAX_QUESTIONS)]
     return [
-        {"name": c.name, "description": c.description, "score": score, "thin_evidence": thin}
-        for _, _, score, c, thin in keep
+        {"name": c.name, "description": c.description, "thin_evidence": thin}
+        | ({} if score is None else {"score": score})
+        for _, _, _, c, thin, score in keep
     ]
 
 
