@@ -1,0 +1,591 @@
+# NHÃN THAM CHIẾU DO AI CHẤM, KHÔNG PHẢI ĐIỂM CỦA NGƯỜI. Không chép sang human_scores.csv.
+# Claude đọc 30 CV sạch và chấm từng tiêu chí của rubric trong data/jds/rubrics/, thang 0 đến 5
+# như prompt của Matcher. Dùng để xem qwen3.5:9b có khớp với một model mạnh hơn không.
+# Giới hạn: hai AI có thể sai giống nhau. Người chấm (Claude) từng thấy mức phù hợp dự kiến của
+# các CV, và điểm qwen3.5:9b cũ của những CV trong `saw_model_scores`, trước khi chấm.
+kind: ai_reference
+model: claude-opus-5-6
+date: '2026-12-28'
+rubric_prompt: rubric.v1
+saw_model_scores:
+- cv-ai-02
+- cv-ai-04
+- cv-be-01
+- cv-be-02
+- cv-be-05
+- cv-da-03
+- cv-da-04
+- cv-fe-03
+- cv-fe-04
+- cv-ops-01
+- cv-ops-03
+scores:
+  cv-ai-01:
+    Kỹ năng Python cơ bản:
+      score: 3
+      evidence: Trained gradient boosting on 20k listings
+    Kiến thức nền tảng LLM & RAG:
+      score: 2
+      evidence: Chatbot answering questions from lecture slides by pasting slide text into the prompt
+    Dự án AI/ML công khai:
+      score: 2
+      evidence: two classic machine learning projects
+    Quản lý phiên bản & Hệ thống Linux:
+      score: 2
+      evidence: Comfortable with Git; limited Linux experience
+    Đánh giá mô hình & Prompt Engineering:
+      score: 2
+      evidence: RMSE improved 18% over linear baseline
+    Khung làm việc Agent & Vector Database:
+      score: 0
+    FastAPI & Docker:
+      score: 0
+  cv-ai-02:
+    Kỹ năng Python cơ bản:
+      score: 4
+      evidence: So sánh 4 cách chia chunk, đo recall@5
+    Kiến thức nền tảng LLM & RAG:
+      score: 5
+      evidence: tăng tỉ lệ trả lời đúng từ 61% lên 83%
+    Dự án AI/ML công khai:
+      score: 5
+      evidence: github.com/khoanm/labor-law-agent
+    Quản lý phiên bản & Hệ thống Linux:
+      score: 2
+      evidence: Docker, Linux, Git, PyTorch
+    Đánh giá mô hình & Prompt Engineering:
+      score: 5
+      evidence: Đánh giá bằng 120 câu hỏi, độ chính xác trích dẫn 91%
+    Khung làm việc Agent & Vector Database:
+      score: 5
+      evidence: LangGraph, Claude API, FastAPI, Qdrant
+    FastAPI & Docker:
+      score: 4
+      evidence: Viết API FastAPI phục vụ 300 người dùng nội bộ, đóng gói Docker
+  cv-ai-03:
+    Kỹ năng Python cơ bản:
+      score: 0
+    Kiến thức nền tảng LLM & RAG:
+      score: 0
+    Dự án AI/ML công khai:
+      score: 0
+    Quản lý phiên bản & Hệ thống Linux:
+      score: 0
+    Đánh giá mô hình & Prompt Engineering:
+      score: 0
+    Khung làm việc Agent & Vector Database:
+      score: 0
+    FastAPI & Docker:
+      score: 0
+  cv-ai-04:
+    Kỹ năng Python cơ bản:
+      score: 3
+      evidence: Built 15 REST endpoints in FastAPI for an inventory system
+    Kiến thức nền tảng LLM & RAG:
+      score: 2
+      evidence: finished an online course on embeddings and built a small demo
+    Dự án AI/ML công khai:
+      score: 2
+      evidence: Followed a tutorial to answer questions over 10 PDF files
+    Quản lý phiên bản & Hệ thống Linux:
+      score: 3
+      evidence: set up log rotation on the staging Linux server
+    Đánh giá mô hình & Prompt Engineering:
+      score: 0
+    Khung làm việc Agent & Vector Database:
+      score: 2
+      evidence: LangChain, Chroma, OpenAI API
+    FastAPI & Docker:
+      score: 4
+      evidence: Containerized 3 services with Docker Compose
+  cv-ai-05:
+    Kỹ năng Python cơ bản:
+      score: 0
+    Kiến thức nền tảng LLM & RAG:
+      score: 0
+    Dự án AI/ML công khai:
+      score: 0
+    Quản lý phiên bản & Hệ thống Linux:
+      score: 0
+    Đánh giá mô hình & Prompt Engineering:
+      score: 0
+    Khung làm việc Agent & Vector Database:
+      score: 0
+    FastAPI & Docker:
+      score: 0
+  cv-ai-06:
+    Kỹ năng Python cơ bản:
+      score: 4
+      evidence: Parse PDF hợp đồng bằng pdfplumber
+    Kiến thức nền tảng LLM & RAG:
+      score: 4
+      evidence: Xây hệ thống tìm kiếm ngữ nghĩa cho 1,2 triệu sản phẩm
+    Dự án AI/ML công khai:
+      score: 4
+      evidence: github.com/thuha-tt/meeting-notes
+    Quản lý phiên bản & Hệ thống Linux:
+      score: 2
+      evidence: Docker Git Linux SQL
+    Đánh giá mô hình & Prompt Engineering:
+      score: 4
+      evidence: Viết bộ đánh giá prompt với 300 mẫu có nhãn
+    Khung làm việc Agent & Vector Database:
+      score: 4
+      evidence: multilingual-e5 và Milvus, độ trễ p95 dưới 120 ms
+    FastAPI & Docker:
+      score: 3
+      evidence: Whisper, OpenAI API, FastAPI, Docker
+  cv-be-01:
+    Nắm vững Python và Async/await:
+      score: 3
+      evidence: Wrote Python routines to log into the websites and fetch data
+    Xây dựng và Tích hợp REST API:
+      score: 3
+      evidence: Created CRUD methods (get, post, put, delete) to make requests to the API server
+    Kỹ năng Cơ sở dữ liệu Quan hệ (SQL):
+      score: 2
+      evidence: Django, Django REST API, MYSQL, PyMYSQL
+    Viết Test Tự Động (pytest):
+      score: 2
+      evidence: Created Unit test cases for unit testing
+    Quy trình Git và Pull Request:
+      score: 2
+      evidence: Created a Git repository and added the project to GitHub
+    Kinh nghiệm Framework Backend:
+      score: 3
+      evidence: Developed views and templates with Python and Django's view controller
+    Container và CI/CD Pipeline:
+      score: 0
+    Tối ưu Hiệu năng và Xác thực:
+      score: 0
+  cv-be-02:
+    Nắm vững Python và Async/await:
+      score: 0
+    Xây dựng và Tích hợp REST API:
+      score: 0
+    Kỹ năng Cơ sở dữ liệu Quan hệ (SQL):
+      score: 1
+      evidence: 'Technologies: SQL, MS Office'
+    Viết Test Tự Động (pytest):
+      score: 0
+    Quy trình Git và Pull Request:
+      score: 0
+    Kinh nghiệm Framework Backend:
+      score: 0
+    Container và CI/CD Pipeline:
+      score: 0
+    Tối ưu Hiệu năng và Xác thực:
+      score: 0
+  cv-be-03:
+    Nắm vững Python và Async/await:
+      score: 0
+    Xây dựng và Tích hợp REST API:
+      score: 0
+    Kỹ năng Cơ sở dữ liệu Quan hệ (SQL):
+      score: 0
+    Viết Test Tự Động (pytest):
+      score: 0
+    Quy trình Git và Pull Request:
+      score: 0
+    Kinh nghiệm Framework Backend:
+      score: 0
+    Container và CI/CD Pipeline:
+      score: 0
+    Tối ưu Hiệu năng và Xác thực:
+      score: 0
+  cv-be-04:
+    Nắm vững Python và Async/await:
+      score: 2
+      evidence: Python Developer/analyst · Kranti Dynamics 12 months
+    Xây dựng và Tích hợp REST API:
+      score: 0
+    Kỹ năng Cơ sở dữ liệu Quan hệ (SQL):
+      score: 1
+      evidence: Java, MySQL, Django
+    Viết Test Tự Động (pytest):
+      score: 0
+    Quy trình Git và Pull Request:
+      score: 0
+    Kinh nghiệm Framework Backend:
+      score: 1
+      evidence: Java, MySQL, Django
+    Container và CI/CD Pipeline:
+      score: 0
+    Tối ưu Hiệu năng và Xác thực:
+      score: 0
+  cv-be-05:
+    Nắm vững Python và Async/await:
+      score: 3
+      evidence: Wrote Python routines for web crawling and data extraction
+    Xây dựng và Tích hợp REST API:
+      score: 3
+      evidence: to interact with the API server and tested RESTful APIs using Postman
+    Kỹ năng Cơ sở dữ liệu Quan hệ (SQL):
+      score: 2
+      evidence: Django REST Framework, MySQL, PyMySQL
+    Viết Test Tự Động (pytest):
+      score: 2
+      evidence: Developed unit test cases for testing
+    Quy trình Git và Pull Request:
+      score: 2
+      evidence: Managed project code using Git and GitHub
+    Kinh nghiệm Framework Backend:
+      score: 4
+      evidence: Developed views and templates using Python and Django
+    Container và CI/CD Pipeline:
+      score: 0
+    Tối ưu Hiệu năng và Xác thực:
+      score: 0
+  cv-be-06:
+    Nắm vững Python và Async/await:
+      score: 0
+    Xây dựng và Tích hợp REST API:
+      score: 1
+      evidence: Web Services, Eclipse, TOAD, SoapBox, Postman
+    Kỹ năng Cơ sở dữ liệu Quan hệ (SQL):
+      score: 3
+      evidence: Resolving DB issues and providing technical support to BAs
+    Viết Test Tự Động (pytest):
+      score: 0
+    Quy trình Git và Pull Request:
+      score: 0
+    Kinh nghiệm Framework Backend:
+      score: 0
+    Container và CI/CD Pipeline:
+      score: 0
+    Tối ưu Hiệu năng và Xác thực:
+      score: 0
+  cv-da-01:
+    Kiến thức SQL tiên tiến:
+      score: 0
+    Thành thạo công cụ BI:
+      score: 0
+    Excel nâng cao & Thống kê:
+      score: 0
+    Kinh nghiệm liên quan đến Dữ liệu:
+      score: 0
+    Kỹ năng lập trình Python/R:
+      score: 0
+    Kiến thức kiến trúc & Nghiệp vụ:
+      score: 0
+  cv-da-02:
+    Kiến thức SQL tiên tiến:
+      score: 2
+      evidence: Course exercises with JOIN and GROUP BY
+    Thành thạo công cụ BI:
+      score: 2
+      evidence: Built a Looker Studio page showing monthly revenue by region
+    Excel nâng cao & Thống kê:
+      score: 3
+      evidence: using pivot tables and VLOOKUP
+    Kinh nghiệm liên quan đến Dữ liệu:
+      score: 3
+      evidence: 1.5 years preparing sales reports
+    Kỹ năng lập trình Python/R:
+      score: 0
+    Kiến thức kiến trúc & Nghiệp vụ:
+      score: 2
+      evidence: Prepare weekly sales reports for 60 sales reps
+  cv-da-03:
+    Kiến thức SQL tiên tiến:
+      score: 2
+      evidence: write SQL checks for missing fields
+    Thành thạo công cụ BI:
+      score: 0
+    Excel nâng cao & Thống kê:
+      score: 0
+    Kinh nghiệm liên quan đến Dữ liệu:
+      score: 2
+      evidence: Clean and deduplicate data with pandas
+    Kỹ năng lập trình Python/R:
+      score: 4
+      evidence: Write Scrapy crawlers collecting 500k product listings a day
+    Kiến thức kiến trúc & Nghiệp vụ:
+      score: 0
+  cv-da-04:
+    Kiến thức SQL tiên tiến:
+      score: 4
+      evidence: Viết SQL (window function, CTE) phân tích hành vi 2 triệu người dùng
+    Thành thạo công cụ BI:
+      score: 3
+      evidence: Xây dashboard Tableau theo dõi tỉ lệ giữ chân người dùng
+    Excel nâng cao & Thống kê:
+      score: 3
+      evidence: Tốt nghiệp ngành Thống kê
+    Kinh nghiệm liên quan đến Dữ liệu:
+      score: 4
+      evidence: 6 tháng thực tập phân tích dữ liệu
+    Kỹ năng lập trình Python/R:
+      score: 3
+      evidence: Mô hình logistic regression, AUC 0.81
+    Kiến thức kiến trúc & Nghiệp vụ:
+      score: 2
+      evidence: thực tập ở công ty fintech
+  cv-da-05:
+    Kiến thức SQL tiên tiến:
+      score: 4
+      evidence: Viết SQL với CTE và window function trên data warehouse dạng star schema
+    Thành thạo công cụ BI:
+      score: 5
+      evidence: Xây 8 dashboard Power BI (DAX)
+    Excel nâng cao & Thống kê:
+      score: 4
+      evidence: Thiết kế A/B test cho chương trình khuyến mãi
+    Kinh nghiệm liên quan đến Dữ liệu:
+      score: 5
+      evidence: 1 năm làm Data Analyst cho chuỗi bán lẻ 120 cửa hàng
+    Kỹ năng lập trình Python/R:
+      score: 3
+      evidence: Python, pandas, mlxtend
+    Kiến thức kiến trúc & Nghiệp vụ:
+      score: 4
+      evidence: data warehouse dạng star schema
+  cv-da-06:
+    Kiến thức SQL tiên tiến:
+      score: 0
+    Thành thạo công cụ BI:
+      score: 0
+    Excel nâng cao & Thống kê:
+      score: 0
+    Kinh nghiệm liên quan đến Dữ liệu:
+      score: 0
+    Kỹ năng lập trình Python/R:
+      score: 0
+    Kiến thức kiến trúc & Nghiệp vụ:
+      score: 0
+  cv-fe-01:
+    Kinh nghiệm sử dụng React:
+      score: 2
+      evidence: Làm một trang đặt lịch bằng React
+    Sử dụng Next.js và TypeScript:
+      score: 0
+    Tích hợp API và Quản lý trạng thái:
+      score: 2
+      evidence: bằng React gọi REST API của khách hàng
+    Quy trình làm việc với Git:
+      score: 1
+      evidence: WordPress PHP Git
+    Sử dụng thư viện UI/Styling:
+      score: 0
+    Viết test và Tối ưu hiệu năng:
+      score: 2
+      evidence: tối ưu tốc độ tải trang với caching và nén ảnh
+    Kỹ năng Tiếng Anh giao tiếp:
+      score: 2
+      evidence: Tiếng Anh (giao tiếp)
+  cv-fe-02:
+    Kinh nghiệm sử dụng React:
+      score: 4
+      evidence: React developer with 2 years at a logistics company
+    Sử dụng Next.js và TypeScript:
+      score: 4
+      evidence: Developed the customer portal on Next.js with server components
+    Tích hợp API và Quản lý trạng thái:
+      score: 4
+      evidence: React, TypeScript, Redux Toolkit, Recharts
+    Quy trình làm việc với Git:
+      score: 3
+      evidence: Fixed 3 accessibility bugs in a popular React date-picker library
+    Sử dụng thư viện UI/Styling:
+      score: 1
+      evidence: Material UI HTML CSS
+    Viết test và Tối ưu hiệu năng:
+      score: 4
+      evidence: Added Playwright end-to-end tests
+    Kỹ năng Tiếng Anh giao tiếp:
+      score: 4
+      evidence: English (IELTS 6.5)
+  cv-fe-03:
+    Kinh nghiệm sử dụng React:
+      score: 0
+    Sử dụng Next.js và TypeScript:
+      score: 0
+    Tích hợp API và Quản lý trạng thái:
+      score: 0
+    Quy trình làm việc với Git:
+      score: 0
+    Sử dụng thư viện UI/Styling:
+      score: 0
+    Viết test và Tối ưu hiệu năng:
+      score: 0
+    Kỹ năng Tiếng Anh giao tiếp:
+      score: 3
+      evidence: Coordinated between Honeywell Korea and GES stakeholders
+  cv-fe-04:
+    Kinh nghiệm sử dụng React:
+      score: 2
+      evidence: Ứng dụng nhỏ theo khoá học online
+    Sử dụng Next.js và TypeScript:
+      score: 1
+      evidence: Đang học React và TypeScript
+    Tích hợp API và Quản lý trạng thái:
+      score: 2
+      evidence: gọi REST API có sẵn
+    Quy trình làm việc với Git:
+      score: 1
+      evidence: React (đang học), Git, Figma
+    Sử dụng thư viện UI/Styling:
+      score: 1
+      evidence: HTML, CSS và Bootstrap
+    Viết test và Tối ưu hiệu năng:
+      score: 0
+    Kỹ năng Tiếng Anh giao tiếp:
+      score: 3
+      evidence: Tiếng Anh (TOEIC 650)
+  cv-fe-05:
+    Kinh nghiệm sử dụng React:
+      score: 0
+    Sử dụng Next.js và TypeScript:
+      score: 0
+    Tích hợp API và Quản lý trạng thái:
+      score: 0
+    Quy trình làm việc với Git:
+      score: 0
+    Sử dụng thư viện UI/Styling:
+      score: 0
+    Viết test và Tối ưu hiệu năng:
+      score: 0
+    Kỹ năng Tiếng Anh giao tiếp:
+      score: 2
+      evidence: English
+  cv-fe-06:
+    Kinh nghiệm sử dụng React:
+      score: 4
+      evidence: 1.5 years React and Next.js
+    Sử dụng Next.js và TypeScript:
+      score: 5
+      evidence: Built 30+ screens of a project-management SaaS with Next.js App Router
+    Tích hợp API và Quản lý trạng thái:
+      score: 4
+      evidence: Moved data fetching to TanStack Query
+    Quy trình làm việc với Git:
+      score: 4
+      evidence: review 4-6 PRs a week
+    Sử dụng thư viện UI/Styling:
+      score: 4
+      evidence: React, TypeScript, Storybook, shadcn/ui
+    Viết test và Tối ưu hiệu năng:
+      score: 5
+      evidence: Reduced main bundle size from 480 KB to 290 KB
+    Kỹ năng Tiếng Anh giao tiếp:
+      score: 4
+      evidence: English (B2)
+  cv-ops-01:
+    Kinh nghiệm làm việc phù hợp:
+      score: 2
+      evidence: Maintaining all network devices such as Routers, Switches
+    Kỹ năng sử dụng Linux và dòng lệnh:
+      score: 0
+    Quản lý container Docker:
+      score: 0
+    Công cụ CI/CD:
+      score: 0
+    Nền tảng đám mây AWS/GCP/Azure:
+      score: 0
+    Viết script và kiến thức mạng:
+      score: 2
+      evidence: Configuration and Troubleshooting of Site to Site (IPSEC) VPN
+    Kubernetes và công cụ liên quan:
+      score: 0
+    Infrastructure as Code (IaC):
+      score: 0
+  cv-ops-02:
+    Kinh nghiệm làm việc phù hợp:
+      score: 2
+      evidence: Creating and decommissioning VM servers as per requirements
+    Kỹ năng sử dụng Linux và dòng lệnh:
+      score: 2
+      evidence: Installed Oracle 11g on Linux platforms
+    Quản lý container Docker:
+      score: 0
+    Công cụ CI/CD:
+      score: 0
+    Nền tảng đám mây AWS/GCP/Azure:
+      score: 0
+    Viết script và kiến thức mạng:
+      score: 0
+    Kubernetes và công cụ liên quan:
+      score: 0
+    Infrastructure as Code (IaC):
+      score: 0
+  cv-ops-03:
+    Kinh nghiệm làm việc phù hợp:
+      score: 4
+      evidence: Coordinating production deployment & hot-fixes
+    Kỹ năng sử dụng Linux và dòng lệnh:
+      score: 4
+      evidence: Managing linux media servers farms
+    Quản lý container Docker:
+      score: 0
+    Công cụ CI/CD:
+      score: 0
+    Nền tảng đám mây AWS/GCP/Azure:
+      score: 3
+      evidence: AWS EC2, RDS, CloudFormation Template
+    Viết script và kiến thức mạng:
+      score: 2
+      evidence: Automation via shell scripting
+    Kubernetes và công cụ liên quan:
+      score: 0
+    Infrastructure as Code (IaC):
+      score: 2
+      evidence: CloudFormation Template
+  cv-ops-04:
+    Kinh nghiệm làm việc phù hợp:
+      score: 0
+    Kỹ năng sử dụng Linux và dòng lệnh:
+      score: 0
+    Quản lý container Docker:
+      score: 0
+    Công cụ CI/CD:
+      score: 0
+    Nền tảng đám mây AWS/GCP/Azure:
+      score: 0
+    Viết script và kiến thức mạng:
+      score: 0
+    Kubernetes và công cụ liên quan:
+      score: 0
+    Infrastructure as Code (IaC):
+      score: 0
+  cv-ops-05:
+    Kinh nghiệm làm việc phù hợp:
+      score: 3
+      evidence: Creating fully automated CI build and deployment infrastructure
+    Kỹ năng sử dụng Linux và dòng lệnh:
+      score: 2
+      evidence: Jenkins, Linux, Ansible
+    Quản lý container Docker:
+      score: 0
+    Công cụ CI/CD:
+      score: 4
+      evidence: Developing scripts for build, deployment, maintenance and related tasks using Jenkins
+    Nền tảng đám mây AWS/GCP/Azure:
+      score: 0
+    Viết script và kiến thức mạng:
+      score: 3
+      evidence: Developing Ant, Maven and Shell scripts
+    Kubernetes và công cụ liên quan:
+      score: 0
+    Infrastructure as Code (IaC):
+      score: 2
+      evidence: Jenkins, Linux, Ansible
+  cv-ops-06:
+    Kinh nghiệm làm việc phù hợp:
+      score: 1
+      evidence: Working on the DevOps team
+    Kỹ năng sử dụng Linux và dòng lệnh:
+      score: 0
+    Quản lý container Docker:
+      score: 0
+    Công cụ CI/CD:
+      score: 0
+    Nền tảng đám mây AWS/GCP/Azure:
+      score: 1
+      evidence: Hands on AWS and Python
+    Viết script và kiến thức mạng:
+      score: 1
+      evidence: Hands on AWS and Python
+    Kubernetes và công cụ liên quan:
+      score: 0
+    Infrastructure as Code (IaC):
+      score: 0
