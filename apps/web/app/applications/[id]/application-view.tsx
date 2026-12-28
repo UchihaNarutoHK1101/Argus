@@ -59,6 +59,7 @@ export function ApplicationView({ params }: { params: Promise<{ id: string }> })
   const spans = unique(d.injection?.signals?.map((s) => s.span) ?? []);
   const marks = d.injection_flag ? spans : quotes;
   const rubric = Object.fromEntries(d.rubric.map((c) => [c.name, c]));
+  const unscored = scores.filter(([, s]) => s.score === null).length;
   const weightSum = d.rubric.reduce((a, c) => a + c.weight, 0) || 1;
 
   return (
@@ -96,11 +97,18 @@ export function ApplicationView({ params }: { params: Promise<{ id: string }> })
             )}
             {d.score && (
               <div className="flex items-baseline gap-1.5 rounded-lg bg-white px-3 py-1.5 ring-1 ring-line">
-                <span className="text-xl font-semibold tabular-nums">{d.score.total.toFixed(2)}</span>
+                <span className="text-xl font-semibold tabular-nums">
+                  {unscored > 0 && "≥ "}
+                  {d.score.total.toFixed(2)}
+                </span>
                 <span className="text-sm text-ink-3">/ 5</span>
-                <Badge tone={scoreTone(d.score.total, d.score.shortlist_threshold)}>
-                  {verdictLabel(d.score.total, d.score.shortlist_threshold)}
-                </Badge>
+                {unscored > 0 ? (
+                  <Badge tone="amber">Thiếu điểm {unscored} tiêu chí</Badge>
+                ) : (
+                  <Badge tone={scoreTone(d.score.total, d.score.shortlist_threshold)}>
+                    {verdictLabel(d.score.total, d.score.shortlist_threshold)}
+                  </Badge>
+                )}
               </div>
             )}
           </div>
@@ -152,13 +160,23 @@ export function ApplicationView({ params }: { params: Promise<{ id: string }> })
                           </div>
                         </div>
                         <span className="flex shrink-0 items-center gap-2 pt-0.5">
-                          <ScoreBlocks score={s.score} />
-                          <span className="w-8 text-right text-sm font-semibold tabular-nums">{s.score}/5</span>
+                          {s.score === null ? (
+                            <Badge tone="amber">Chưa chấm được</Badge>
+                          ) : (
+                            <>
+                              <ScoreBlocks score={s.score} />
+                              <span className="w-8 text-right text-sm font-semibold tabular-nums">{s.score}/5</span>
+                            </>
+                          )}
                         </span>
                       </div>
                       {!s.evidence_valid && (
                         <p className="mt-1.5 text-xs text-rose-700">
-                          Trích dẫn của model không có trong CV, nên điểm bị đặt về 0.
+                          {s.problem === "missing"
+                            ? "Model bỏ sót tiêu chí này cả hai lần. Hãy tự đọc CV."
+                            : s.problem === "bad_evidence"
+                              ? "Trích dẫn của model không có trong CV cả hai lần, nên không lấy điểm. Hãy tự đọc CV."
+                              : "Trích dẫn của model không có trong CV, nên điểm bị đặt về 0."}
                         </p>
                       )}
                       {s.warnings?.map((w) => (
@@ -194,7 +212,8 @@ export function ApplicationView({ params }: { params: Promise<{ id: string }> })
             {d.score && (
               <p className="border-t border-line px-5 py-3 text-xs leading-relaxed text-ink-3">
                 Tổng = Σ (điểm × tỷ trọng), thang 0–5. Từ {d.score.shortlist_threshold.toFixed(1)} trở lên và không tiêu chí bắt buộc
-                nào dưới 2: đề xuất mời. Dưới 2: đề xuất từ chối. Ở giữa: người duyệt quyết.
+                nào dưới 2: đề xuất mời. Dưới 2: đề xuất từ chối. Ở giữa, hoặc có tiêu chí model chưa chấm được (tổng khi đó
+                là mức tối thiểu): người duyệt quyết.
               </p>
             )}
           </Card>

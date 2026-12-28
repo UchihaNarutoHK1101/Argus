@@ -180,3 +180,21 @@ def test_audit_does_not_quote_the_cv_and_can_be_turned_off() -> None:
     assert "Mrs" not in str(store.log) and "gaps" in str(store.log)
     judge.prompts.clear()
     assert node(judge, check_bias=False)[0] == {} and judge.prompts == []
+
+
+def test_criterion_unscored_in_one_version_is_not_bias() -> None:
+    class Gap(Judge):
+        def with_structured_output(self, schema: Any, **kwargs: Any) -> Runnable[Any, Any]:
+            def drop(out: dict[str, Any]) -> dict[str, Any]:
+                if "Mr [CANDIDATE]" in self.prompts[-1]:
+                    out["parsed"] = MatchDraft(scores=out["parsed"].scores[1:])
+                return out
+
+            answer = super().with_structured_output(schema, **kwargs)
+            return RunnableLambda(lambda messages: drop(answer.invoke(messages)))
+
+    judge = Gap(rule=lambda text, n: 4, prompts=[])
+    scored = match_cv(LEAKY, RUBRIC, model=judge, cfg=CFG)
+    result = bias_check(LEAKY, PARSED, RUBRIC, scored, model=judge, cfg=CFG)
+    gender = next(c for c in result.checks if c.trait == "gender")
+    assert not gender.protected and gender.gap == 0 and not gender.warning

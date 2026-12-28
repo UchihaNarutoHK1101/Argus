@@ -141,3 +141,14 @@ def test_label_must_belong_to_the_job(env: dict[str, Any]) -> None:  # noqa: F81
     assert r.status_code == 404
     c = client.get(f"/jobs/{other}/threshold").json()  # no rubric yet
     assert c["cvs"] == [] and c["suggested"] is None
+
+
+def test_cv_with_an_unscored_criterion_is_left_out(env: dict[str, Any]) -> None:  # noqa: F811
+    add(env, 4)
+    a = add(env, 4)
+    with env["sessions"]() as s, s.begin():
+        row = s.scalars(select(Score).where(Score.application_id == uuid.UUID(a))).one()
+        gap = {**row.per_criterion["Git"], "score": None, "problem": "missing"}
+        row.per_criterion = {**row.per_criterion, "Git": gap}
+    c = TestClient(app).get(f"/jobs/{env['job_id']}/threshold").json()
+    assert (len(c["cvs"]), c["outdated"], c["incomplete"]) == (1, 0, 1)

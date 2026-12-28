@@ -31,18 +31,23 @@ export type ApplicationRow = {
   total: number | null;
   /** The one in force when this CV was scored. */
   shortlist_threshold: number | null;
+  /** Criteria the model failed to score; `total` is then only a minimum. */
+  unscored: number;
   injection_flag: boolean;
   /** The approval this CV is waiting on, if any (e.g. review_flagged). */
   pending_action: string | null;
 };
 
 export type CriterionScore = {
-  score: number;
+  /** null: the model failed to score it. Not a 0. */
+  score: number | null;
   evidence: string[];
   reasoning: string;
   evidence_valid: boolean;
   /** Missing on scores made before this check existed. */
   warnings?: EvidenceWarning[];
+  /** Why there is no score. Missing on scores made before this existed. */
+  problem?: "missing" | "bad_evidence" | null;
 };
 
 export type EvidenceWarning = "short_quote" | "skill_not_quoted" | "suspect_text";
@@ -127,7 +132,7 @@ export type Approval = {
       recommendation: string;
       /** Missing on approvals made before thresholds could change: 3.5. */
       shortlist_threshold?: number;
-      scores: { criterion: string; score: number }[];
+      scores: { criterion: string; score: number | null }[];
       /** Must-have criteria whose score looks higher than their evidence. */
       weak_evidence?: string[];
       /** Second scoring of a CV close to the threshold. */
@@ -188,6 +193,8 @@ export type Calibration = {
   }[];
   /** Scored with other criteria than the rubric has now, so not comparable. */
   outdated: number;
+  /** The model failed to score a criterion, so the total is only a minimum. */
+  incomplete: number;
 };
 
 export type QueueStatus = {

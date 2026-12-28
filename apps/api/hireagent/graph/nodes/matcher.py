@@ -1,8 +1,9 @@
 """Score each rubric criterion with mandatory evidence (HA-16).
 
 Evidence quotes are checked against the anonymised CV text. If a scored criterion has no
-quote found in the CV, the Matcher retries once with feedback; after that the criterion
-drops to 0 and is marked `evidence_valid=False`.
+quote found in the CV, or the model leaves a criterion out, the Matcher retries once with
+feedback. A criterion that fails both times has no score (`score=None`), and the CV goes to a
+person: a model error must not count against the candidate.
 """
 
 import json
@@ -86,22 +87,27 @@ def _check(
             problems.append(f"missing criterion '{c.name}'")
             scores.append(
                 CriterionScore(
-                    criterion=c.name, score=0, evidence=[], reasoning="", evidence_valid=False
+                    criterion=c.name,
+                    score=None,
+                    evidence=[],
+                    reasoning="",
+                    evidence_valid=False,
+                    problem="missing",
                 )
             )
             continue
-        score = min(max(item.score, 0), 5)
         quotes = valid_quotes(item.evidence, cv_text)
-        ok = score == 0 or bool(quotes)
+        ok = item.score == 0 or bool(quotes)
         if not ok:
             problems.append(f"'{c.name}': none of the evidence quotes appear verbatim in the CV")
         scores.append(
             CriterionScore(
                 criterion=c.name,
-                score=score if ok else 0,
+                score=item.score if ok else None,
                 evidence=quotes,
                 reasoning=item.reasoning,
                 evidence_valid=ok,
+                problem=None if ok else "bad_evidence",
             )
         )
     return scores, problems
@@ -110,14 +116,21 @@ def _check(
 def total_and_weak_must(
     scores: list[CriterionScore], rubric: Rubric, must_have_min: int
 ) -> tuple[float, bool]:
+    """Criteria without a score are left out, which makes the total a minimum."""
     weights = {c.name: c.weight for c in rubric.criteria}
-    total = round(sum(s.score * weights.get(s.criterion, 0.0) for s in scores), 3)
+    known = {s.criterion: s.score for s in scores if s.score is not None}
+    # Divide by the sum: rounded weights can add up to 1.0002, and a perfect CV would pass 5.
+    points = sum(score * weights.get(name, 0.0) for name, score in known.items())
+    total = round(points / sum(weights.values()), 3)
     must = {c.name for c in rubric.criteria if c.must_have}
-    return total, any(s.score < must_have_min for s in scores if s.criterion in must)
+    weak_must = any(v < must_have_min for k, v in known.items() if k in must)
+    return total, weak_must
 
 
 def recommend(scores: list[CriterionScore], rubric: Rubric, t: Thresholds) -> tuple[float, str]:
     total, weak_must = total_and_weak_must(scores, rubric, t.must_have_min)
+    if any(s.score is None for s in scores):
+        return total, "review"
     if total < t.reject or (weak_must and total < t.shortlist):
         return total, "reject"
     if total >= t.shortlist and not weak_must:
@@ -187,9 +200,13 @@ def match_cv(
             run_name="matcher.retry",
             cfg=cfg,
         ).output
-        scores, _ = _check(draft, rubric, anonymized_text)
+        second, _ = _check(draft, rubric, anonymized_text)
+        # The retry answers every criterion again. One that only breaks now keeps its first score.
+        scores = [b if b.score is not None else a for a, b in zip(scores, second, strict=True)]
     skills = skill_terms(rubric)
     for s in scores:
+        if s.score is None:
+            continue
         s.warnings = evidence_warnings(
             s.score,
             s.evidence,

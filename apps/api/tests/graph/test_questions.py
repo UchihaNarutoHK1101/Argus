@@ -119,3 +119,20 @@ def test_new_slots_ask_again_when_there_are_no_questions_yet() -> None:
     fake.answers["InterviewQuestions"] = answer
     resume(graph, "n", {"status": "rejected", "reviewer": "kien", "choice": "new_slots"})
     assert deps.store.rows["app-n:questions"]  # type: ignore[attr-defined]
+
+
+def test_unscored_criterion_is_asked_about_first_without_a_score() -> None:
+    m = match([5, 1, 4, 4])
+    m["scores"][0]["score"] = None
+    first = weak_criteria(RUBRIC, m)[0]
+    assert first["name"] == "Python" and first["thin_evidence"] and "score" not in first
+    scored = weak_criteria(RUBRIC, m, {"Python": 2})[0]
+    assert scored["name"] == "Python" and scored["score"] == 2
+
+
+def test_person_can_invite_a_cv_with_an_unscored_criterion() -> None:
+    graph, _, fake = make([5, 4, 4, 4])
+    fake.answers["MatchDraft"].scores = fake.answers["MatchDraft"].scores[1:]
+    assert start(graph, "cv-ai-01", "q6")["action_type"] == "review_score"
+    out = resume(graph, "q6", {"status": "approved", "reviewer": "kien", "choice": "shortlist"})
+    assert out["action_type"] == "send_invite" and out["notice"] is None

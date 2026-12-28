@@ -70,6 +70,7 @@ class ApplicationRow(BaseModel):
     stage: str
     total: float | None
     shortlist_threshold: float | None
+    unscored: int  # criteria the model failed to score; `total` is then only a minimum
     injection_flag: bool
     pending_action: str | None = Field(
         default=None, description="action_type of the approval waiting for a reviewer, if any"
@@ -263,7 +264,7 @@ def list_applications(
         .subquery()
     )
     rows = session.execute(
-        select(Application, Candidate, Score.total, Score.shortlist_threshold)
+        select(Application, Candidate, Score.total, Score.shortlist_threshold, Score.per_criterion)
         .join(Candidate, Candidate.id == Application.candidate_id)
         .outerjoin(latest, latest.c.application_id == Application.id)
         .outerjoin(
@@ -290,10 +291,11 @@ def list_applications(
             stage=app.stage.value,
             total=total,
             shortlist_threshold=threshold,
+            unscored=sum(c["score"] is None for c in (per_criterion or {}).values()),
             injection_flag=cand.injection_flag,
             pending_action=pending.get(app.id),
         )
-        for app, cand, total, threshold in rows
+        for app, cand, total, threshold, per_criterion in rows
     ]
 
 

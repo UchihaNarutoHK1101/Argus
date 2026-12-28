@@ -43,9 +43,11 @@ function ApprovalCard({ a }: { a: Approval }) {
   const [slot, setSlot] = useState<number | null>(null);
   const [comment, setComment] = useState("");
   const aiScores = Object.fromEntries(a.payload.match?.scores?.map((s) => [s.criterion, s.score]) ?? []);
-  const startScores = a.payload.reviewer_scores ?? aiScores;
+  // A criterion the model could not score is null until the reviewer gives it a score.
+  const startScores: Record<string, number | null> = { ...aiScores, ...a.payload.reviewer_scores };
   const [scores, setScores] = useState(startScores);
-  const changed = Object.fromEntries(Object.entries(scores).filter(([name, s]) => s !== startScores[name]));
+  const changed: Record<string, number> = {};
+  for (const [name, s] of Object.entries(scores)) if (s !== null && s !== startScores[name]) changed[name] = s;
   // The note then says why the scores changed, which must not reach the Writer's prompt.
   const rescored = Object.keys(changed).length > 0;
   // After the invitation went out only the slot and the confirmation are left to decide.
@@ -80,6 +82,8 @@ function ApprovalCard({ a }: { a: Approval }) {
   const llmDown = useLlmDown();
   const needsLlm = busy || llmDown;
   const biased = a.payload.bias?.checks.filter((c) => c.warning) ?? [];
+  // The model failed to score a criterion, so the total is only a minimum.
+  const partial = a.payload.match?.scores?.some((s) => s.score === null) ?? false;
   const note = comment || undefined;
 
   return (
@@ -100,8 +104,10 @@ function ApprovalCard({ a }: { a: Approval }) {
     >
       <div className="mb-3 flex flex-wrap gap-2 text-sm">
         {a.payload.match && (
-          <Badge tone={scoreTone(a.payload.match.total, cut)}>
-            {a.payload.match.total.toFixed(2)} / 5 · {verdictLabel(a.payload.match.total, cut)}
+          <Badge tone={partial ? "amber" : scoreTone(a.payload.match.total, cut)}>
+            {partial
+              ? `≥ ${a.payload.match.total.toFixed(2)} / 5`
+              : `${a.payload.match.total.toFixed(2)} / 5 · ${verdictLabel(a.payload.match.total, cut)}`}
           </Badge>
         )}
         {a.payload.injection && a.action_type === "review_flagged" && (
@@ -128,20 +134,11 @@ function ApprovalCard({ a }: { a: Approval }) {
           định.
         </p>
       )}
-      {recheck?.unstable && (
-        <p className="mb-3 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900 ring-1 ring-amber-200 ring-inset">
-          Điểm không ổn định: AI chấm hai lần ra <b>{a.payload.match!.total.toFixed(2)}</b> và{" "}
-          <b>{recheck.total.toFixed(2)}</b>. Hãy đọc CV rồi tự quyết định.
-        </p>
-      )}
-      {weak.length > 0 && (
-        <p className="mb-3 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900 ring-1 ring-amber-200 ring-inset">
-          Điểm có thể cao hơn bằng chứng ở tiêu chí bắt buộc: <b>{weak.join(", ")}</b>. Mở CV để xem lý do và trích dẫn
-          trước khi quyết định.
-        </p>
-      )}
       {a.action_type === "review_score" && weak.length === 0 && !recheck?.unstable && (
-        <p className="mb-3 text-sm text-ink-2">Điểm ở vùng phân vân (2 đến dưới {cut.toFixed(1)}, hoặc thiếu tiêu chí bắt buộc). Chọn mời phỏng vấn hoặc từ chối.</p>
+        <p className="mb-3 text-sm text-ink-2">
+          {!partial && `Điểm ở vùng phân vân (2 đến dưới ${cut.toFixed(1)}, hoặc thiếu tiêu chí bắt buộc). `}
+          Chọn mời phỏng vấn hoặc từ chối.
+        </p>
       )}
 
       {isSend && draft && (
@@ -341,8 +338,8 @@ function ScoreEditor({
   changed,
   onChange,
 }: {
-  ai: Record<string, number>;
-  scores: Record<string, number>;
+  ai: Record<string, number | null>;
+  scores: Record<string, number | null>;
   changed: number;
   onChange: (criterion: string, score: number) => void;
 }) {
@@ -355,13 +352,18 @@ function ScoreEditor({
         {Object.entries(scores).map(([name, score]) => (
           <li key={name} className="flex items-center gap-3 px-3 py-2">
             <span className="min-w-0 flex-1">{name}</span>
-            {score !== ai[name] && <span className="shrink-0 text-xs text-ink-3">AI chấm {ai[name]}</span>}
+            {score !== ai[name] && <span className="shrink-0 text-xs text-ink-3">{ai[name] === null ? "AI chưa chấm được" : `AI chấm ${ai[name]}`}</span>}
             <select
               aria-label={`Điểm cho ${name}`}
-              value={score}
+              value={score ?? ""}
               onChange={(e) => onChange(name, Number(e.target.value))}
               className="shrink-0 rounded-lg border border-line px-2 py-1 tabular-nums"
             >
+              {score === null && (
+                <option value="" disabled>
+                  chưa có
+                </option>
+              )}
               {[0, 1, 2, 3, 4, 5].map((n) => (
                 <option key={n} value={n}>
                   {n}

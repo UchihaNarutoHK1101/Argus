@@ -63,7 +63,10 @@ def reviewed_example(state: ScreeningState, decision: Decision) -> ReviewedExamp
     match = state.get("match")
     if not match:
         return None
-    before = state.get("reviewer_scores") or {s["criterion"]: s["score"] for s in match["scores"]}
+    # A criterion the model failed to score is left out until the reviewer gives it one.
+    before = state.get("reviewer_scores") or {
+        s["criterion"]: s["score"] for s in match["scores"] if s["score"] is not None
+    }
     scores = {**before, **decision.get("scores", {})}
     wrong = decision.get("wrong_conclusion", False)
     if scores == before and not wrong:

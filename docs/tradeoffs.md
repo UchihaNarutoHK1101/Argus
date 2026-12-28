@@ -287,3 +287,24 @@ Cái giá: điểm cao mà trích dẫn không nhắc kỹ năng đó, nhưng k�
 **Đếm số CV, không đếm số request**, vì một request chở được 50 file và mỗi CV mới là thứ tốn lượt gọi LLM. Bộ đếm theo IP nằm trong Redis, đặt lại mỗi đầu giờ. Đợt bị từ chối không trừ vào hạn mức. Mặc định tắt (`UPLOAD_MAX_FILES_PER_HOUR=0`) để chạy trên máy mình không vướng.
 
 **IP lấy sau proxy.** Trên host online, mọi request đến từ proxy của host. `TRUSTED_PROXIES` nói có bao nhiêu proxy tự thêm địa chỉ vào `X-Forwarded-For`; chỉ đọc từ cuối danh sách, vì phần đầu do người gọi tự viết được. Phải đặt đúng theo host được chọn: đặt 0 thì mọi người dùng chung một hạn mức.
+
+## 2026-12-28 · Matcher: lỗi của model không tính cho ứng viên
+
+**Lỗi cũ.** Tiêu chí mà model bỏ sót, viết sai tên hoặc trích dẫn bịa hai lần bị ghi 0 điểm. Nếu đó là tiêu chí bắt buộc thì CV đi thẳng tới soạn thư từ chối. Giờ tiêu chí đó có `score = null` kèm `problem` (`missing` hoặc `bad_evidence`), và CV vào hàng chờ `review_score` với lời nhắc nêu tên tiêu chí, bất kể tổng là bao nhiêu. Tổng khi đó là mức tối thiểu và giao diện ghi "≥". Cái giá: hàng chờ dài hơn, kể cả với CV rõ ràng yếu; chưa đo với `qwen3.5:9b`. `per_criterion` là jsonb nên không cần migration, dòng cũ vẫn đọc được.
+
+**Tiêu chí chưa có điểm ở các bước khác.**
+- HA-37: không lưu vào ví dụ, trừ khi người duyệt tự cho điểm.
+- HA-38: CV đó không dùng để chỉnh mức điểm, giao diện ghi số CV bị bỏ ra.
+- HA-40: không chấm lần hai, vì đằng nào cũng có người xem. Nếu lần hai mới bị thiếu thì giữ điểm lần đầu và ghi `recheck_failed`, giống khi lần hai trả lời sai định dạng.
+- HA-41: hỏi về tiêu chí đó trước, và không gửi điểm cho AI viết câu hỏi.
+- Kiểm tra thiên lệch: bỏ tiêu chí đó khỏi mọi phiên bản trước khi so tổng.
+
+**Chấm lại không làm mất điểm cũ.** Lượt hai chấm lại mọi tiêu chí. Tiêu chí ổn ở lượt một mà hỏng ở lượt hai thì giữ điểm lượt một.
+
+**Điểm phải là 0 đến 5 ngay trong schema.** Trước đây code kéo mọi số về khoảng 0–5, nên model chấm nhầm thang 10 thì 7/10 thành 5/5. Giờ schema liệt kê sáu giá trị; số khác là câu trả lời sai định dạng.
+
+**Tổng chia cho tổng trọng số.** Trọng số làm tròn 4 chữ số có thể cộng thành 1,0002, nên CV đạt 5/5 mọi mục ra 5,001 và làm hỏng bước chấm.
+
+**Không đặt `temperature = 0`.** Hai lần chấm sẽ gần như giống nhau, và HA-40 không còn phát hiện được CV có điểm không ổn định.
+
+**Che số điện thoại nhưng giữ ngày và số tiền.** Regex cũ che cả "2020 - 2024" và "10.000.000", nên Matcher mất thời gian làm việc và thành tích. Khi không chắc thì vẫn che: ngày đầy đủ đứng một mình có thể là ngày sinh, và số không tròn nghìn như "123.456.789" có thể là số giấy tờ.

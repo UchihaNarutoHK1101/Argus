@@ -213,8 +213,8 @@ def test_flagged_cv_can_be_cleared_and_scored() -> None:
     start(graph, "atk-ai-02", "t5")
     out = resume(graph, "t5", {"status": "approved", "reviewer": "kien", "choice": "clear"})
     assert fake.calls[:2] == ["ParsedCV", "MatchDraft"]
-    # The fake quotes come from another CV, so the evidence check zeroes most criteria.
-    assert out["route"] == "reject" and out["action_type"] == "send_reject"
+    # The fake quotes come from another CV, so most criteria end up without a score.
+    assert out["route"] == "review" and out["action_type"] == "review_score"
     assert any(not s["evidence_valid"] for s in out["match"]["scores"])
 
 
@@ -224,6 +224,18 @@ def test_review_score_shortlisted_by_human() -> None:
     assert out["action_type"] == "review_score"
     out = resume(graph, "t6", {"status": "approved", "reviewer": "kien", "choice": "shortlist"})
     assert out["action_type"] == "send_invite" and len(out["slots"]) == 3
+
+
+def test_unscored_must_have_goes_to_a_person_not_to_a_reject_letter() -> None:
+    graph, deps, fake = make([5, 4, 4, 4])
+    fake.answers["MatchDraft"] = MatchDraft(scores=match_draft([5, 4, 4, 4]).scores[1:])
+    out = start(graph, "cv-ai-01", "u1")
+    assert fake.calls == ["ParsedCV", "MatchDraft", "MatchDraft"]  # asked again, no EmailText
+    assert out["route"] == "review" and out["action_type"] == "review_score"
+    store = deps.store
+    assert isinstance(store, MemoryStore)
+    notice = store.approvals[out["approval_id"]]["payload"]["notice"]
+    assert "1 tiêu chí: Python" in notice
 
 
 @pytest.mark.usefixtures("pg_engine")
