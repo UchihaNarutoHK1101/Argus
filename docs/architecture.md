@@ -1,6 +1,43 @@
 # Architecture
 
-Sơ đồ graph và bảng thành phần: [README, mục Kiến trúc](../README.md#kiến-trúc).
+Bản rút gọn: [README, mục Kiến trúc](../README.md#kiến-trúc). Quyết định thiết kế: [tradeoffs.md](tradeoffs.md).
+
+## Sơ đồ đầy đủ
+
+```mermaid
+flowchart LR
+    pdf[CV PDF] --> extract[extract<br/>trích văn bản]
+    extract --> guard{guard<br/>prompt injection?}
+    guard -- nghi tấn công --> approval
+    guard -- sạch --> parse[parse<br/>LLM: CV có cấu trúc]
+    parse --> anonymize[anonymize<br/>ẩn PII]
+    anonymize --> index[index<br/>đoạn trích + embedding]
+    index --> match{match<br/>LLM: điểm + bằng chứng}
+    match -- shortlist --> scheduler[scheduler<br/>tìm khung giờ] --> questions[questions<br/>câu hỏi phỏng vấn] --> invite[writer<br/>thư mời]
+    match -- reject --> reject[writer<br/>thư từ chối]
+    match -- phân vân --> approval
+    invite --> approval[approval<br/>người duyệt]
+    reject --> approval
+    approval -- duyệt --> send_email[send_email<br/>MCP: gửi thư]
+    approval -- sửa thư / đổi giờ / loại --> scheduler
+    send_email -- lỗi --> approval
+    send_email -- thư mời đã gửi --> await_reply[await_reply<br/>chờ ứng viên chọn giờ]
+    await_reply -- đã chọn giờ --> create_event[create_event<br/>MCP: tạo lịch]
+    await_reply -- không hợp giờ nào --> scheduler
+    create_event -- thư xác nhận --> approval
+    create_event -- giờ đã có người đặt --> scheduler
+    create_event -- lỗi --> await_reply
+    approval -- bỏ cờ / chọn hướng --> parse
+```
+
+| Thành phần | Công nghệ | Vai trò |
+|---|---|---|
+| `apps/api` | FastAPI, LangGraph 1.x, SQLAlchemy, Alembic | REST API cho dashboard, graph sàng lọc, checkpoint LangGraph trên Postgres |
+| worker | ARQ + Redis | Chấm CV trong nền (với Ollama: 1 CV một lúc) |
+| `apps/mcp-server` | FastMCP | Tool `ats.*`, `calendar.*`, `gmail.*` (mock hoặc Google) |
+| `apps/web` | Next.js 16, React, TanStack Query, Tailwind 4, pdf.js | Dashboard: vị trí tuyển, rubric, bảng ứng viên, xem CV, hàng chờ duyệt, số liệu |
+| Postgres 16 + pgvector | | Dữ liệu ứng viên, approvals, audit log, checkpoint |
+| Ollama | `qwen3.5:9b` | LLM local (đổi được, xem bên dưới) |
 
 ## Graph sàng lọc (`apps/api/hireagent/graph/build.py`)
 Một `StateGraph` cho mỗi CV, checkpoint trên Postgres (`PostgresSaver`), thread id lưu ở `applications.thread_id`.

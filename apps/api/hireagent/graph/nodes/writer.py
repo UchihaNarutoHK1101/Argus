@@ -86,13 +86,13 @@ CONFIRMATION = {
         "Xác nhận lịch phỏng vấn: {job}",
         "Chào {name},\n\nCảm ơn bạn đã phản hồi. Lịch phỏng vấn cho vị trí {job} đã được xác nhận "
         "vào {slot} (giờ Việt Nam).\n\nNếu cần đổi giờ, bạn trả lời email này giúp chúng tôi."
-        "\n\nTrân trọng,\nĐội ngũ tuyển dụng HireAgent",
+        "\n\nTrân trọng,\nĐội ngũ tuyển dụng Argus",
     ),
     "en": (
         "Interview confirmed: {job}",
         "Hi {name},\n\nThank you for your reply. Your interview for the {job} role is confirmed "
         "for {slot} (Vietnam time).\n\nIf you need to change the time, please reply to this email."
-        "\n\nBest regards,\nThe HireAgent recruiting team",
+        "\n\nBest regards,\nThe Argus recruiting team",
     ),
 }
 

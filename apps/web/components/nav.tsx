@@ -34,9 +34,9 @@ export function Sidebar() {
     <aside className="sticky top-0 flex h-screen w-60 shrink-0 flex-col border-r border-line bg-white">
       <Link href="/jobs" className="flex items-center gap-2.5 px-5 pt-5 pb-6">
         <span className="flex size-8 items-center justify-center rounded-lg bg-indigo-600 text-sm font-bold text-white">
-          H
+          A
         </span>
-        <span className="text-[15px] font-semibold tracking-tight">HireAgent</span>
+        <span className="text-[15px] font-semibold tracking-tight">Argus</span>
       </Link>
       <nav className="flex flex-col gap-0.5 px-3">
         {links.map(({ href, label, icon: Icon, count }) => {

@@ -308,3 +308,9 @@ Cái giá: điểm cao mà trích dẫn không nhắc kỹ năng đó, nhưng k�
 **Không đặt `temperature = 0`.** Hai lần chấm sẽ gần như giống nhau, và HA-40 không còn phát hiện được CV có điểm không ổn định.
 
 **Che số điện thoại nhưng giữ ngày và số tiền.** Regex cũ che cả "2020 - 2024" và "10.000.000", nên Matcher mất thời gian làm việc và thành tích. Khi không chắc thì vẫn che: ngày đầy đủ đứng một mình có thể là ngày sinh, và số không tròn nghìn như "123.456.789" có thể là số giấy tờ.
+
+## 2026-12-28 · Đổi tên thành Argus, viết lại README
+
+**Chỉ đổi tên người dùng nhìn thấy:** README, giao diện và chữ ký trong email. Package `hireagent`, database và khoá localStorage giữ tên cũ, vì đổi sẽ phải sửa mọi import, migration và máy đang chạy mà không thêm giá trị gì. Chữ ký nằm trong prompt nên có `writer.v3`, còn lại giống `writer.v2`.
+
+**README ngắn cho người đọc lướt.** Cấu hình, đổi model và cách chạy không dùng Docker chuyển sang `docs/setup.md`; bảng số đo đầy đủ sang `docs/benchmark.md`; sơ đồ đủ node sang `docs/architecture.md`.

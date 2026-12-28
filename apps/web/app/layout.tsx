@@ -22,7 +22,7 @@ const sans = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "HireAgent",
+  title: "Argus",
   description: "Sàng lọc CV theo rubric, có người duyệt trước mọi hành động gửi ra ngoài",
 };
 
