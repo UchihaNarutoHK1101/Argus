@@ -30,6 +30,19 @@ PLACEHOLDERS = {
 _F = re.IGNORECASE | re.UNICODE
 EMAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(\.[\w-]+)+", _F)
 PHONE_RE = re.compile(r"(?<![\w/])\+?\d[\d .()-]{7,}\d(?![\w/])")
+# PHONE_RE matches any long run of digits, so a CV's dates and amounts match it too.
+_CV_DATE = (
+    r"(?:(?:19|20)\d{2}(?:[.-]\d{1,2}){0,2}|(?:\d{1,2}[.-]){1,2}(?:19|20)\d{2})"  # 2021-09, 09.2021
+)
+_FULL_DATE_RE = re.compile(
+    r"(?:19|20)\d{2}([.-])\d{1,2}\1\d{1,2}|\d{1,2}([.-])\d{1,2}\2(?:19|20)\d{2}"
+)
+_DATES_RE = re.compile(rf"{_CV_DATE}(?:[ -]+{_CV_DATE})*")
+_DATE_RANGE_RE = re.compile(rf"(?<!\d)({_CV_DATE} ?- ?{_CV_DATE})(?!\d)")
+# 1.200.000, 100 000 000. Round ones only: "123.456.789" may be an ID card.
+_AMOUNT = r"[1-9]\d{0,2}(?:(?:\.\d{3})+\.000|(?: \d{3})+ 000)"
+_AMOUNTS_RE = re.compile(rf"{_AMOUNT}(?:[ -]+{_AMOUNT})*")
+_VN_MOBILE_RE = re.compile(r"84\D?\d{3}\D?\d{3}\D?\d{3}")  # +84 written without the plus
 URL_RE = re.compile(
     r"\b(https?://\S+|(www\.)?(linkedin\.com|github\.com|facebook\.com|fb\.com|gitlab\.com|"
     r"twitter\.com|x\.com)/\S+)",
@@ -126,6 +139,28 @@ def _sub(regex: re.Pattern[str], kind: str, text: str, counts: Counter[str]) -> 
     return text
 
 
+def _mask_phones(text: str, counts: Counter[str]) -> str:
+    """Mask phone numbers but keep dates ("2020 - 2024") and amounts ("10.000.000"): the Matcher
+    needs them to judge experience and results. When in doubt, mask."""
+
+    def mask(m: re.Match[str]) -> str:
+        run = m[0]
+        beside = m.string[: m.start()].rstrip()[-1:] + m.string[m.end() :].lstrip()[:1]
+        # A full date standing alone may be a birthday; next to a dash it is when a job started.
+        lone_day = _FULL_DATE_RE.fullmatch(run) and not set(beside) & set("-–—")
+        if _DATES_RE.fullmatch(run) and not lone_day:
+            return run
+        if _AMOUNTS_RE.fullmatch(run) and not _VN_MOBILE_RE.fullmatch(run):
+            return run
+        if run[0] not in "+0" and _DATE_RANGE_RE.search(run):  # "3.52 2020 - 2024 0912 345 678"
+            parts = _DATE_RANGE_RE.split(run)
+            return "".join(p if i % 2 else PHONE_RE.sub(mask, p) for i, p in enumerate(parts))
+        counts["phone"] += 1
+        return PLACEHOLDERS["phone"]
+
+    return PHONE_RE.sub(mask, text)
+
+
 def anonymize_text(text: str, parsed: ParsedCV) -> tuple[str, dict[str, int]]:
     counts: Counter[str] = Counter()
     # Order matters: schools before locations ("University of Danang" before "Da Nang").
@@ -137,7 +172,7 @@ def anonymize_text(text: str, parsed: ParsedCV) -> tuple[str, dict[str, int]]:
     text = _sub(BIRTH_RE, "birth", text, counts)
     text = _sub(AGE_RE, "age", text, counts)
     text = _sub(GENDER_RE, "gender", text, counts)
-    text = _sub(PHONE_RE, "phone", text, counts)
+    text = _mask_phones(text, counts)
     if parsed.location:
         text = _replace_values(text, [parsed.location], "location", counts)
     return text, {k: v for k, v in counts.items() if v}

@@ -343,7 +343,10 @@ def test_run_that_failed_after_a_review_choice_continues(env: dict[str, Any]) ->
 
     fake.answers["ParsedCV"] = parse_answer
     out = screen_existing_sync(app_id)
-    # It picks up at parsing, scores the CV and stops at the next approval (an email).
-    assert out["status"] == "waiting_approval" and out["action_type"].startswith("send_")
+    # It picks up at parsing, scores the CV and stops at the next approval. The fake quotes come
+    # from another CV, so criteria are left without a score and a person has to look.
+    assert out["status"] == "waiting_approval" and out["action_type"] == "review_score"
+    rows = client.get(f"/jobs/{env['job_id']}/applications").json()
+    assert next(a for a in rows if a["id"] == app_id)["unscored"] > 0
     with env["sessions"]() as s:
         assert pending_applications(s, uuid.UUID(env["job_id"])) == []

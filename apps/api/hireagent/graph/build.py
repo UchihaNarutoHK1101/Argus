@@ -169,7 +169,8 @@ def match_node(state: ScreeningState, deps: Deps) -> dict[str, Any]:
         thresholds=Thresholds(shortlist=state.get("shortlist_threshold", DEFAULT_SHORTLIST)),
     )
     result = score(model=deps.reason_model)
-    if deps.recheck and near_threshold(result):
+    # With a criterion missing the total is only a minimum, and a person decides anyway.
+    if deps.recheck and not result.unscored and near_threshold(result):
         try:
             second = score(model=deps.reason_model or get_chat_model("reason", seed=RECHECK_SEED))
         except LLMOutputError as exc:
@@ -181,9 +182,18 @@ def match_node(state: ScreeningState, deps: Deps) -> dict[str, Any]:
                 {"error": type(exc).__name__},
             )
         else:
-            # Saved first: the latest row of an application is its score.
-            deps.store.save_score(state["application_id"], second.model_dump())
-            result = with_recheck(result, second)
+            if second.unscored:
+                # Its total is only a minimum, so a gap would say nothing about the CV.
+                deps.store.audit(
+                    "agent:matcher",
+                    "recheck_failed",
+                    state["application_id"],
+                    {"unscored": second.unscored},
+                )
+            else:
+                # Saved first: the latest row of an application is its score.
+                deps.store.save_score(state["application_id"], second.model_dump())
+                result = with_recheck(result, second)
     data = result.model_dump()
     deps.store.save_score(state["application_id"], data)
     deps.store.set_stage(state["application_id"], "scored")
@@ -198,15 +208,22 @@ def match_node(state: ScreeningState, deps: Deps) -> dict[str, Any]:
             "weak_evidence": result.weak_evidence,
             "recheck": data["recheck"],
             "examples": [e.id for e in examples],
+            "unscored": result.unscored,
         },
     )
     if result.recommendation == "shortlist":
         deps.store.set_stage(state["application_id"], "shortlisted")
-    return {
+    out: dict[str, Any] = {
         "match": data,
         "route": result.recommendation,
         "examples": [e.model_dump() for e in examples],
     }
+    if result.unscored:
+        out["notice"] = (
+            f"Model chưa chấm được {len(result.unscored)} tiêu chí: {'; '.join(result.unscored)}. "
+            "Điểm tổng vì vậy chỉ là mức tối thiểu, hãy đọc CV trước khi quyết định."
+        )
+    return out
 
 
 def bias_check_node(state: ScreeningState, deps: Deps) -> dict[str, Any]:

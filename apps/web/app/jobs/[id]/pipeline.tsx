@@ -266,11 +266,14 @@ function AppCard({ a, queued, waiting }: { a: ApplicationRow; queued: boolean; w
         </div>
       </div>
       <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
-        {a.total != null && (
-          <Badge tone={scoreTone(a.total, a.shortlist_threshold ?? undefined)}>
-            <span className="tabular-nums">{a.total.toFixed(2)}</span> · {verdictLabel(a.total, a.shortlist_threshold ?? undefined)}
-          </Badge>
-        )}
+        {a.total != null &&
+          (a.unscored > 0 ? (
+            <Badge tone="amber">thiếu điểm {a.unscored} tiêu chí</Badge>
+          ) : (
+            <Badge tone={scoreTone(a.total, a.shortlist_threshold ?? undefined)}>
+              <span className="tabular-nums">{a.total.toFixed(2)}</span> · {verdictLabel(a.total, a.shortlist_threshold ?? undefined)}
+            </Badge>
+          ))}
         {flagged && (
           <Badge tone="red">
             <ShieldIcon width={12} height={12} /> nghi tấn công

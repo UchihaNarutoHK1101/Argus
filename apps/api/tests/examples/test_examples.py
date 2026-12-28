@@ -339,3 +339,20 @@ def test_eval_leaves_the_cv_itself_out(session: Session) -> None:
     assert [s["mean_gap"] for s in result["summary"].values()] == [2.5, 1.0, 0.0]
     assert [s["same_verdict"] for s in result["summary"].values()] == ["0/0", "4/4", "4/4"]
     assert "| 3 | 0.0 | 100% | 100% | 4/4 |" in ev.to_markdown(result, "fake")
+
+
+@pytest.mark.parametrize(
+    ("changed", "expected"),
+    [
+        ({"ML": 2}, {"ML": 2, "Git": 4, "LLM": 4}),  # the gap is not saved as a 0
+        ({"Python": 3}, {"Python": 3, "ML": 4, "Git": 4, "LLM": 4}),
+    ],
+)
+def test_reviewer_corrects_a_cv_with_an_unscored_criterion(
+    changed: dict[str, int], expected: dict[str, int]
+) -> None:
+    graph, _, fake = make([5, 4, 4, 4])
+    fake.answers["MatchDraft"].scores = fake.answers["MatchDraft"].scores[1:]
+    start(graph, "cv-ai-01", "gap")
+    decision = {"status": "approved", "reviewer": "kien", "choice": "shortlist", "scores": changed}
+    assert resume(graph, "gap", decision)["reviewer_scores"] == expected

@@ -116,3 +116,15 @@ def test_seed_reaches_ollama() -> None:
     cfg = Settings(_env_file=None)  # type: ignore[call-arg]
     assert get_chat_model("reason", cfg, seed=7).seed == 7  # type: ignore[attr-defined]
     assert get_chat_model("reason", cfg).seed is None  # type: ignore[attr-defined]
+
+
+def test_a_criterion_without_a_score_is_not_an_unstable_score() -> None:
+    gap = MatchDraft(scores=match_draft(PASS).scores[1:])
+    # Second scoring incomplete: the first stands, and is the only one saved.
+    out, store, left = run([match_draft(PASS), gap, gap])
+    assert out["action_type"] == "send_invite" and left == []
+    assert out["match"]["recheck"] is None
+    assert "recheck_failed" in [e["action"] for e in store.log]
+    # First scoring incomplete: a person decides anyway, so there is no second one.
+    out, _, left = run([gap, gap, match_draft(PASS)])
+    assert out["action_type"] == "review_score" and len(left) == 1

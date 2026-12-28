@@ -48,6 +48,11 @@ export function ThresholdCard({ job }: { job: Job }) {
           Không tính {q.data.outdated} CV đã chấm bằng bộ tiêu chí cũ.
         </p>
       )}
+      {q.data && q.data.incomplete > 0 && (
+        <p className="mt-3 text-[13px] text-ink-3">
+          Không tính {q.data.incomplete} CV có tiêu chí model chưa chấm được.
+        </p>
+      )}
     </Card>
   );
 }

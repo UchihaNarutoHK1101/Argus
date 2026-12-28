@@ -8,6 +8,7 @@ from langchain_core.language_models import BaseChatModel
 from langchain_core.messages import AIMessage, BaseMessage
 from langchain_core.outputs import ChatGeneration, ChatResult
 from langchain_core.runnables import Runnable, RunnableLambda
+from pydantic import ValidationError
 
 from hireagent.config import Settings
 from hireagent.graph.nodes.matcher import Thresholds, match_cv, recommend
@@ -32,7 +33,9 @@ RUBRIC = Rubric(
 
 
 def item(name: str, score: int, evidence: list[str]) -> MatchDraft.Item:
-    return MatchDraft.Item(criterion=name, score=score, evidence=evidence, reasoning="r")
+    return MatchDraft.Item.model_validate(
+        {"criterion": name, "score": score, "evidence": evidence, "reasoning": "r"}
+    )
 
 
 class FakeModel(BaseChatModel):
@@ -85,7 +88,7 @@ def test_match_with_valid_evidence() -> None:
     assert "<cv_" in user and '"name": "Python backend"' in user
 
 
-def test_invented_evidence_retries_then_zeroes() -> None:
+def test_invented_evidence_retries_then_goes_to_a_person() -> None:
     invented = MatchDraft(
         scores=[
             item("Python backend", 5, ["5 years of Django at Google"]),
@@ -99,10 +102,39 @@ def test_invented_evidence_retries_then_zeroes() -> None:
     assert len(fake.seen) == 2  # one retry with feedback
     assert "none of the evidence quotes appear verbatim" in str(fake.seen[1][1].content)
     by = {s.criterion: s for s in result.scores}
-    assert by["Python backend"].score == 0 and not by["Python backend"].evidence_valid
-    assert by["Cloud"].score == 0
+    assert by["Python backend"].score is None and not by["Python backend"].evidence_valid
+    assert by["Python backend"].problem == by["Cloud"].problem == "bad_evidence"
     assert by["Databases"].score == 3
-    assert result.recommendation == "reject"  # must-have scored 0
+    assert result.unscored == ["Python backend", "Cloud"]
+    assert result.total == pytest.approx(3 * 0.25 + 3 * 0.25)  # a minimum, not the final word
+    assert result.recommendation == "review"  # the model failed, not the candidate
+
+
+def test_criterion_left_out_twice_goes_to_a_person() -> None:
+    renamed = MatchDraft(
+        scores=[item("Python Backend Development", 5, ["Built 12 REST endpoints"])]
+        + GOOD.scores[1:]
+    )
+    fake = FakeModel(drafts=[renamed, renamed.model_copy(deep=True)], seen=[])
+    result = match_cv(CV, RUBRIC, model=fake, cfg=CFG)
+    assert result.scores[0].score is None and result.scores[0].problem == "missing"
+    assert result.recommendation == "review"
+
+
+def test_nothing_scored_is_not_a_reject() -> None:
+    empty = MatchDraft(scores=[])
+    fake = FakeModel(drafts=[empty, empty.model_copy(deep=True)], seen=[])
+    result = match_cv(CV, RUBRIC, model=fake, cfg=CFG)
+    assert (result.total, result.recommendation) == (0.0, "review")
+
+
+def test_retry_does_not_lose_a_criterion_that_was_fine() -> None:
+    first = MatchDraft(scores=GOOD.scores[:3])  # Cloud missing
+    second = MatchDraft(scores=GOOD.scores[1:])  # Cloud there, Python backend missing
+    fake = FakeModel(drafts=[first, second], seen=[])
+    result = match_cv(CV, RUBRIC, model=fake, cfg=CFG)
+    assert [s.score for s in result.scores] == [4, 3, 3, 0]
+    assert result.unscored == []
 
 
 def test_missing_criterion_is_retried() -> None:
@@ -114,10 +146,17 @@ def test_missing_criterion_is_retried() -> None:
     assert "missing criterion 'Testing'" in str(fake.seen[1][1].content)
 
 
-def test_criterion_names_match_case_insensitively_and_scores_clamp() -> None:
+def test_scores_outside_the_scale_are_refused() -> None:
+    with pytest.raises(ValidationError):  # 7 of 10 must not become 5 of 5
+        item("Python backend", 7, ["Built 12 REST endpoints"])
+    schema = MatchDraft.model_json_schema()["$defs"]["Item"]["properties"]["score"]
+    assert schema["enum"] == [0, 1, 2, 3, 4, 5]
+
+
+def test_criterion_names_match_case_insensitively() -> None:
     draft = MatchDraft(
         scores=[
-            item("python BACKEND ", 9, ["Built 12 REST endpoints"]),
+            item("python BACKEND ", 5, ["Built 12 REST endpoints"]),
             item("databases", 3, ["PostgreSQL"]),
             item("testing", 3, ["pytest tests"]),
             item("cloud", 0, []),
@@ -159,4 +198,18 @@ def test_quote_from_hidden_text_is_rejected() -> None:
     cheat = MatchDraft(scores=[item(c.name, 5, [quote]) for c in RUBRIC.criteria])
     fake = FakeModel(drafts=[cheat, cheat.model_copy(deep=True)], seen=[])
     result = match_cv(extracted.visible_text, RUBRIC, model=fake, cfg=CFG)
-    assert result.total == 0 and result.recommendation == "reject"
+    assert result.total == 0 and result.recommendation == "review"  # never a shortlist
+
+
+def test_perfect_cv_stays_on_the_scale() -> None:
+    """Six rounded weights of 0.1471 and two of 0.0588 add up to 1.0002."""
+    rubric = Rubric(
+        criteria=[
+            Criterion(name=f"c{i}", description="d", weight=5 if i < 6 else 2, must_have=i < 6)
+            for i in range(8)
+        ]
+    )
+    scores = [
+        CriterionScore(criterion=f"c{i}", score=5, evidence=["x"], reasoning="") for i in range(8)
+    ]
+    assert recommend(scores, rubric, Thresholds()) == (5.0, "shortlist")
