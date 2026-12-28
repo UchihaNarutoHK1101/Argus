@@ -316,3 +316,11 @@ Cái giá: điểm cao mà trích dẫn không nhắc kỹ năng đó, nhưng k�
 **README chính bằng tiếng Anh**, bản tiếng Việt ở `README.vi.md`; đổi số liệu thì sửa cả hai. Sơ đồ vẽ bằng draw.io và lưu dạng `.drawio.png`: vừa là ảnh, vừa mở lại sửa được, nên không có file nguồn riêng để bị lệch.
 
 **README ngắn cho người đọc lướt.** Cấu hình, đổi model và cách chạy không dùng Docker chuyển sang `docs/setup.md`; bảng số đo đầy đủ sang `docs/benchmark.md`; sơ đồ đủ node sang `docs/architecture.md`.
+
+## 2026-12-28 · Kết nối Google Calendar và Gmail
+
+**Địa chỉ nhận phải khai báo.** CV mẫu có địa chỉ bịa, có thể trùng với người thật. `GOOGLE_RECIPIENT` là một địa chỉ thử nghiệm thay cho địa chỉ của mọi ứng viên, hoặc `candidate` khi dùng thật. Để trống thì MCP server không khởi động ở chế độ `google`. Giao diện vẫn hiện địa chỉ gốc của ứng viên.
+
+**Gmail vẫn chỉ tạo bản nháp**, đúng quy tắc an toàn trong `CLAUDE.md`: bấm "Duyệt và gửi" thì bản nháp nằm trong Gmail, người dùng tự bấm Gửi ở đó.
+
+**Đăng nhập bằng lệnh riêng trên máy** (`hireagent_mcp.google_login`) vì bước này cần trình duyệt, còn container thì không có. Token nằm trong `secrets/`, thư mục này bị loại khỏi git và Docker image. App OAuth ở trạng thái Testing có token hết hạn sau 7 ngày, khi đó phải đăng nhập lại.
