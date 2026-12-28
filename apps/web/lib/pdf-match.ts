@@ -20,7 +20,8 @@ export function findQuotes(items: string[], quotes: string[]): Hit[] {
   const text = chars.join("");
   const hits: Hit[] = [];
   quotes.forEach((quote, q) => {
-    const needle = Array.from(quote.normalize("NFC").replace(/\s+/g, ""))
+    // A quote may start with its list bullet, which pdf.js often returns away from the line.
+    const needle = Array.from(quote.normalize("NFC").replace(/\s+/g, "").replace(/^[•◦▪‣·]+/, ""))
       .map((ch) => {
         const low = ch.toLowerCase();
         return low.length === ch.length ? low : ch;
