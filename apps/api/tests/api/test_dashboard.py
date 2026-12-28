@@ -90,6 +90,22 @@ def test_upload_saves_by_hash_and_queues(
     assert bad.status_code == 400
 
 
+def test_upload_over_the_hourly_limit_saves_nothing(
+    env: dict[str, Any],  # noqa: F811
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from .test_rate_limit import CounterRedis
+
+    monkeypatch.setattr(settings, "upload_dir", str(tmp_path))
+    monkeypatch.setattr(settings, "upload_max_files_per_hour", 1)
+    app.dependency_overrides[get_redis] = lambda: CounterRedis()
+    pdf = (DATA / "cv-ai-01.pdf").read_bytes()
+    files = [("files", (n, pdf, "application/pdf")) for n in ("a.pdf", "b.pdf")]
+    r = TestClient(app).post(f"/jobs/{env['job_id']}/upload", files=files)
+    assert r.status_code == 429 and list(tmp_path.iterdir()) == []
+
+
 def test_screen_pending_runs_seeded_applications_once(
     env: dict[str, Any],  # noqa: F811
 ) -> None:

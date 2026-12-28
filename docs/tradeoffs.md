@@ -104,7 +104,7 @@ Mỗi quyết định: ngày, bối cảnh, lựa chọn, lý do. Nguồn cho m�
 
 **API cho dashboard.** Thêm `GET/POST /jobs`, `PUT /jobs/{id}/rubric` (validate 4–8 tiêu chí, chuẩn hoá trọng số, ghi audit `edit_rubric`), `POST /jobs/{id}/rubric/generate`, `GET /jobs/{id}/applications`, `POST /jobs/{id}/upload`, `GET /applications/{id}`, `GET /metrics`. Audit của Guard giờ lưu cả tín hiệu và đoạn text đáng ngờ (cắt 300 ký tự) để trang chi tiết hiển thị.
 
-**Upload (HA-28).** File lưu ở `UPLOAD_DIR` với tên là SHA-256 nội dung, không dùng tên file người dùng gửi; chỉ nhận file bắt đầu bằng `%PDF-`, tối đa 5 MB và 50 file mỗi lần. Trong Docker là volume `uploads` dùng chung cho api và worker. Chưa có rate limit theo IP: để tới HA-34 (deploy) vì chạy local không cần.
+**Upload (HA-28).** File lưu ở `UPLOAD_DIR` với tên là SHA-256 nội dung, không dùng tên file người dùng gửi; chỉ nhận file bắt đầu bằng `%PDF-`, tối đa 5 MB và 50 file mỗi lần. Trong Docker là volume `uploads` dùng chung cho api và worker. Rate limit theo IP: xem mục HA-34.
 
 **Frontend (HA-27..31).** Next.js 16 + Tailwind + TanStack Query. Không dùng shadcn/ui: CLI của nó tải component từ mạng, còn dashboard chỉ cần vài nút, thẻ, bảng nên tự viết trong `components/ui.tsx`. Biểu đồ điểm là thanh ngang bằng CSS thay vì radar/recharts, ít phụ thuộc hơn mà vẫn đọc được. Tất cả trang là client component gọi thẳng API (`NEXT_PUBLIC_API_URL`); trang có tham số đường dẫn bọc `Suspense` vì bật `cacheComponents`. Nội dung CV luôn render dạng text (React tự escape), evidence được tô bằng cách so khớp không phân biệt hoa thường và coi mọi khoảng trắng như nhau. Tên người duyệt nhập ở thanh trên, lưu localStorage; chưa có đăng nhập.
 
@@ -281,3 +281,9 @@ Cái giá: điểm cao mà trích dẫn không nhắc kỹ năng đó, nhưng k�
 **Sửa điểm chỉ trước khi thư đi.** Ở bước chọn giờ và thư xác nhận không còn sửa điểm được. Không thể vừa sửa điểm vừa nhờ AI soạn lại thư: chỉ có một ô ghi chú, nên lý do chấm sẽ lọt vào thư gửi ứng viên.
 
 **Đổi khung giờ thì giữ câu hỏi phỏng vấn cũ**, trừ khi người duyệt vừa sửa điểm hoặc hồ sơ chưa có câu hỏi (hồ sơ cũ, hoặc lần trước AI trả lời lỗi). Viết lại tốn một lượt gọi LLM và làm mất câu hỏi người phỏng vấn đã đọc.
+
+## 2026-12-28 · HA-34 giới hạn tải CV khi chạy online
+
+**Đếm số CV, không đếm số request**, vì một request chở được 50 file và mỗi CV mới là thứ tốn lượt gọi LLM. Bộ đếm theo IP nằm trong Redis, đặt lại mỗi đầu giờ. Đợt bị từ chối không trừ vào hạn mức. Mặc định tắt (`UPLOAD_MAX_FILES_PER_HOUR=0`) để chạy trên máy mình không vướng.
+
+**IP lấy sau proxy.** Trên host online, mọi request đến từ proxy của host. `TRUSTED_PROXIES` nói có bao nhiêu proxy tự thêm địa chỉ vào `X-Forwarded-For`; chỉ đọc từ cuối danh sách, vì phần đầu do người gọi tự viết được. Phải đặt đúng theo host được chọn: đặt 0 thì mọi người dùng chung một hạn mức.

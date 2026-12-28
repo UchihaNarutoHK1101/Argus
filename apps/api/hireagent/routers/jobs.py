@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import Annotated, Any
 
 from arq import ArqRedis
-from fastapi import APIRouter, Depends, HTTPException, UploadFile
+from fastapi import APIRouter, Depends, HTTPException, Request, UploadFile
 from pydantic import BaseModel, Field, ValidationError
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
@@ -29,6 +29,7 @@ from hireagent.llm.health import llm_problem
 from hireagent.routers.deps import get_redis
 from hireagent.schemas.rubric import DEFAULT_SHORTLIST, Criterion, Rubric
 from hireagent.services.audit import write_audit
+from hireagent.services.rate_limit import limit_uploads
 from hireagent.services.thresholds import MAX_LEVEL, MIN_LEVEL, Calibration, calibration
 from hireagent.worker import (
     enqueue_batch,
@@ -314,6 +315,7 @@ def _save_upload(data: bytes) -> Path:
 async def upload_cvs(
     job_id: uuid.UUID,
     files: list[UploadFile],
+    request: Request,
     session: Annotated[Session, Depends(get_session)],
     redis: Annotated[ArqRedis, Depends(get_redis)],
 ) -> UploadOut:
@@ -325,7 +327,9 @@ async def upload_cvs(
     problem = await asyncio.to_thread(llm_problem)
     if problem:
         raise HTTPException(503, problem)
-    paths = [str(_save_upload(await f.read())) for f in files[:50]]
+    files = files[:50]
+    await limit_uploads(redis, request, len(files))
+    paths = [str(_save_upload(await f.read())) for f in files]
     queued = await enqueue_batch(redis, str(job_id), paths)
     return UploadOut(
         job_id=str(job_id),
