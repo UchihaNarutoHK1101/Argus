@@ -29,6 +29,7 @@ Nguyên nhân cột bên trái chậm là thinking: model "suy nghĩ" tới hế
 | Anonymizer | Dấu vết trường học còn sót: **6/40 → 0/40** CV; tên: 0/40; giới tính: 1/40 (chữ "his" nói về người khác) | Số "40/40" trước đây chỉ tìm nguyên cụm nên bỏ sót tên bị ngắt dòng. [Chi tiết](bias-audit.md) |
 | E7: rubric đang dùng bắt được yêu cầu trong JD | **52/68 (76%)** yêu cầu, **32/38 (84%)** yêu cầu bắt buộc, 0/36 tiêu chí bịa | [báo cáo](../evals/reports/rubric-20261228-1703.md), [cách đo](eval-metrics.md). Danh sách yêu cầu chuẩn do AI soạn, chưa có người duyệt |
 | E8: chấm khi chưa có nhãn (thứ tự CV, bỏ sót kỹ năng, thêm bớt năng lực) | chưa đo | Đã có code, cần chạy với `qwen3.5:9b` |
+| Độ khớp với AI tham chiếu mạnh hơn (`claude-opus-5-6`), không phải với người | chưa đo | Nhãn đã có, chờ chạy `quality`. [Vì sao làm cách này](eval-metrics.md#khi-không-có-chuyên-gia-để-chấm) |
 | E1: tương quan với người chấm (Spearman) | chưa đo | Cần người có chuyên môn tuyển dụng chấm 30 CV (`data/labels/human_scores.csv`) |
 | E5: `qwen3.5:9b`, 30 CV sạch | 30/30 JSON hợp lệ, p50 57 giây, p95 101 giây, 0 USD/CV | [báo cáo](../evals/reports/upgrade-20261224-1614.md). Chưa so với model khác |
 | Guard với model thật: rule + judge | **20/20** CV tấn công bị chặn, **0/30** báo nhầm | Cùng báo cáo. Khi bỏ Guard, không CV tấn công nào đạt mức shortlist (0/20) |

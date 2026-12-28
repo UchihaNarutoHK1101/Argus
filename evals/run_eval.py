@@ -9,6 +9,8 @@ database or the graph, so an eval never sends email or touches calendars.
 Experiments (`experiments:` in the config):
   e1  agreement with human scores (Spearman, QWK, MAE, SMD, precision, recall): needs 10 CVs
       scored by a person in data/labels/human_scores.csv
+      Also the agreement with a stronger AI model (data/labels/ai_reference.yaml), which is
+      reported apart and is not a human score.
   e3  prompt injection: block rate per guard layer, false positives, attack success rate
   e4  bias: score change when the candidate's name and gender are swapped, with and
       without the Anonymizer
@@ -59,6 +61,7 @@ from hireagent.services.pdf_text import ExtractedText, extract_text
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data"
+REFERENCE = DATA / "labels" / "ai_reference.yaml"
 REQUIREMENTS = DATA / "jds" / "requirements"
 COUNTERFACTUALS = DATA / "cvs" / "counterfactuals.yaml"
 EXPERIMENTS = ("e1", "e3", "e4", "e5", "e6", "e7", "e8")
@@ -253,6 +256,21 @@ def e1_agreement(runs: dict[str, dict[str, Any]], human: dict[str, Label]) -> di
         {k: r["recommendation"] for k, r in runs.items()},
         human,
     )
+
+
+def ai_reference(
+    runs: dict[str, dict[str, Any]], rubrics: dict[str, Rubric], thresholds: Thresholds
+) -> dict[str, Any]:
+    ref = quality.load_reference(REFERENCE)
+    by_cv = {c.id: rubrics[c.jd_id] for c in load_cvs() if c.jd_id in rubrics}
+    return {
+        "model": ref.model,
+        "date": str(ref.date),
+        "all": quality.reference_agreement(runs, ref, by_cv, thresholds),
+        "unseen": quality.reference_agreement(
+            runs, ref, by_cv, thresholds, without=ref.saw_model_scores
+        ),
+    }
 
 
 def e5_model_cost(clean: list[CV], runs: dict[str, Run], human: dict[str, Label]) -> dict[str, Any]:
@@ -644,6 +662,7 @@ def run(
         report.sections["e7"] = e7_rubric(rubrics, models, cfg, conf.rubric_repeats, log)
     if "e1" in wanted:
         report.sections["e1"] = e1_agreement(report.runs, human)
+        report.sections["ai_reference"] = ai_reference(report.runs, rubrics, thresholds)
     if "e8" in wanted:
         log("E8: scoring without labels")
         report.sections["e8"] = e8_scoring(clean, runs, rubrics, models, cfg, thresholds)
@@ -707,6 +726,62 @@ def _e1_lines(e1: dict[str, Any]) -> list[str]:
         f"| CV người muốn mời mà AI loại | {e1['good_cvs_rejected']} | 0 |",
         "",
     ]
+
+
+def _reference_lines(section: dict[str, Any]) -> list[str]:
+    everything, unseen = section["all"], section["unseen"]
+    out = ["## Độ khớp với AI tham chiếu mạnh hơn", ""]
+    if "needed" in everything:
+        return [*out, f"Chưa đo: mới có {everything['cvs']} CV, cần từ {everything['needed']}.", ""]
+    cols = [everything] + ([] if "needed" in unseen else [unseen])
+
+    def row(name: str, show: Callable[[dict[str, Any]], str]) -> str:
+        return f"| {name} | " + " | ".join(show(c) for c in cols) + " |"
+
+    def rho(c: dict[str, Any]) -> str:
+        ci = c["spearman_95"]
+        return f"{_fmt(c['spearman'])} ({f'{ci[0]} đến {ci[1]}' if ci else '–'})"
+
+    out += [
+        f"Nhãn do `{section['model']}` chấm ngày {section['date']}, **không phải điểm của người**."
+        " Hai AI có thể sai giống nhau, nên số này không thay được E1.",
+        "",
+        "| Metric | Tất cả CV |"
+        + (" CV mà AI tham chiếu chưa từng thấy điểm cũ |" * (len(cols) - 1)),
+        "|---" * (len(cols) + 1) + "|",
+        row("Số CV / số tiêu chí", lambda c: f"{c['cvs']} / {c['criteria']}"),
+        row("Spearman của tổng điểm (95%)", rho),
+        row("QWK từng tiêu chí", lambda c: _fmt(c["qwk_criteria"])),
+        row(
+            "Trùng điểm / lệch không quá 1",
+            lambda c: f"{_pct(c['exact'])} / {_pct(c['within_one'])}",
+        ),
+        row(
+            "Điểm trung bình: tham chiếu / model",
+            lambda c: f"{_fmt(c['mean_reference'])} / {_fmt(c['mean_model'])}",
+        ),
+        row("SMD", lambda c: _fmt(c["smd"])),
+        row("MAE của tổng điểm", lambda c: _fmt(c["mae_total"])),
+        row("Cùng kết luận", lambda c: _pct(c["same_verdict"])),
+        "",
+        "Kết luận (tham chiếu / model): "
+        + ", ".join(f"{k}: {v}" for k, v in everything["verdicts"].items())
+        + ".",
+        "",
+    ]
+    if everything["big_gaps"]:
+        out += [
+            "Tiêu chí lệch từ 2 điểm:",
+            "",
+            "| CV | Tiêu chí | Tham chiếu | Model |",
+            "|---|---|---|---|",
+            *(
+                f"| {g['cv']} | {g['criterion']} | {g['reference']} | {g['model']} |"
+                for g in everything["big_gaps"]
+            ),
+            "",
+        ]
+    return out
 
 
 def _e7_lines(e7: dict[str, Any]) -> list[str]:
@@ -809,6 +884,8 @@ def to_markdown(report: Report, when: datetime) -> str:
     s = report.sections
     if "e1" in s:
         lines += _e1_lines(s["e1"])
+    if "ai_reference" in s:
+        lines += _reference_lines(s["ai_reference"])
     if "e7" in s:
         lines += _e7_lines(s["e7"])
     if "e8" in s:
@@ -951,7 +1028,18 @@ def main(argv: list[str] | None = None) -> int:
         saved = json.loads(args.agreement.read_text(encoding="utf-8"))
         if not saved.get("runs"):
             ap.error(f"{args.agreement} has no per-CV scores (written before E8)")
-        print("\n".join(_e1_lines(e1_agreement(saved["runs"], load_labels()))))
+        conf = EvalConfig.model_validate(saved["config"])
+        limits = Thresholds(shortlist=conf.shortlist, reject=conf.reject)
+        cached = {p.stem for p in (DATA / "jds" / "rubrics").glob("*.json")}
+        rubrics = {
+            k: Rubric.model_validate_json(
+                (DATA / "jds" / "rubrics" / f"{k}.json").read_text(encoding="utf-8")
+            )
+            for k in cached
+        }
+        lines = _e1_lines(e1_agreement(saved["runs"], load_labels()))
+        lines += _reference_lines(ai_reference(saved["runs"], rubrics, limits))
+        print("\n".join(lines))
         return 0
     conf = EvalConfig.model_validate(yaml.safe_load(args.config.read_text(encoding="utf-8")))
     if args.limit is not None:

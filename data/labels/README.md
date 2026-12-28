@@ -20,3 +20,6 @@ Cần ít nhất 10 CV có điểm. Nếu đã có báo cáo `quality-*.json` th
 ```bash
 uv run --package hireagent-api python evals/run_eval.py --agreement evals/reports/quality-<ngày>.json
 ```
+
+## `ai_reference.yaml` không phải điểm của người
+File đó do Claude chấm, dùng để so `qwen3.5:9b` với một model mạnh hơn, xem [eval-metrics.md](../../docs/eval-metrics.md#khi-không-có-chuyên-gia-để-chấm). Không chép sang `human_scores.csv`, và đừng mở trước khi chấm tay xong.

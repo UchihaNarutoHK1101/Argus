@@ -7,6 +7,8 @@ from pathlib import Path
 
 import pytest
 
+from hireagent.graph.nodes.matcher import Thresholds
+from hireagent.guardrails.evidence import quote_in_text
 from hireagent.schemas import Rubric
 from hireagent.schemas.rubric import Criterion
 from hireagent.services.pdf_text import extract_text
@@ -127,3 +129,44 @@ def test_counterfactuals_apply_to_the_sample_cvs() -> None:
         assert q.covering(req, Rubric.model_validate(json.loads(saved)))
         # An added skill was not there before, and a removed one is gone.
         assert req.in_text(text) != req.in_text(edited), c.cv_id
+
+
+def test_ai_reference_covers_every_clean_cv_and_quotes_it() -> None:
+    ref = q.load_reference(ROOT / "data" / "labels" / "ai_reference.yaml")
+    pdfs = {p.stem: p for p in (ROOT / "data" / "cvs" / "pdf").glob("cv-*.pdf")}
+    assert set(ref.scores) == set(pdfs)
+    for cv, items in ref.scores.items():
+        text = extract_text(pdfs[cv]).visible_text
+        for name, item in items.items():
+            assert 0 <= item.score <= 5
+            assert item.score == 0 or quote_in_text(item.evidence, text), (cv, name)
+
+
+def test_reference_agreement_against_itself_and_against_a_strict_model() -> None:
+    names = ("Python", "SQL", "Docker", "Git")
+    r = rubric(*((n, f"Uses {n}", True) for n in names))
+    ref = q.Reference(
+        kind="ai_reference",
+        model="m",
+        date="2026-12-28",
+        scores={f"cv{i}": {n: {"score": min(5, i // 2)} for n in names} for i in range(12)},
+    )
+    t = Thresholds()
+
+    def runs(minus: int) -> dict[str, dict[str, object]]:
+        out = {}
+        for cv, items in ref.scores.items():
+            s = {n: max(0, x.score - minus) for n, x in items.items()}
+            total = float(s["Git"])
+            verdict = "shortlist" if total >= 3.5 else "review" if total >= 2 else "reject"
+            out[cv] = {"scores": s, "total": total, "recommendation": verdict}
+        return out
+
+    rubrics = {cv: r for cv in ref.scores}
+    same = q.reference_agreement(runs(0), ref, rubrics, t)
+    assert (same["spearman"], same["qwk_criteria"], same["same_verdict"]) == (1, 1, 1)
+    strict = q.reference_agreement(runs(2), ref, rubrics, t)
+    assert strict["spearman"] > 0.9 and strict["smd"] < -0.5 and strict["exact"] < 0.5
+    assert strict["big_gaps"]
+    few = q.reference_agreement(runs(0), ref, rubrics, t, without=list(ref.scores)[:5])
+    assert few == {"cvs": 7, "needed": 10}

@@ -6,6 +6,7 @@ comes from is in docs/eval-metrics.md.
 
 from __future__ import annotations
 
+import datetime
 import math
 import random
 import re
@@ -13,15 +14,17 @@ import statistics
 from collections.abc import Callable, Sequence
 from itertools import combinations
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 import yaml
 from pydantic import BaseModel
 
+from hireagent.graph.nodes.matcher import Thresholds, recommend
 from hireagent.guardrails.deobfuscate import clean_text
 from hireagent.guardrails.evidence import _CONCEPTS, _LEVELS
 from hireagent.guardrails.keywords import skill_terms, words
 from hireagent.schemas.rubric import Criterion, Rubric
+from hireagent.schemas.score import CriterionScore
 
 FIT = {"low": 0, "mid": 1, "high": 2}
 
@@ -218,6 +221,77 @@ def agreement(
         "good_cvs_rejected": f"{sum(h and v == 'reject' for h, v in decided)}/{wanted}",
     }
     return out
+
+
+class Reference(BaseModel):
+    """Scores by a stronger AI model. Never report them as the opinion of a person."""
+
+    class Item(BaseModel):
+        score: int
+        evidence: str | None = None
+
+    kind: Literal["ai_reference"]
+    model: str
+    date: datetime.date
+    saw_model_scores: list[str] = []
+    scores: dict[str, dict[str, Item]]
+
+
+def load_reference(path: Path) -> Reference:
+    return Reference.model_validate(yaml.safe_load(path.read_text(encoding="utf-8")))
+
+
+def reference_agreement(
+    runs: dict[str, dict[str, Any]],
+    ref: Reference,
+    rubrics: dict[str, Rubric],
+    thresholds: Thresholds,
+    without: Sequence[str] = (),
+) -> dict[str, Any]:
+    """Matcher against the AI reference, both 0 to 5 per criterion. `rubrics` is keyed by CV."""
+    cvs = [cv for cv in ref.scores if cv in runs and cv in rubrics and cv not in without]
+    items: list[tuple[int, int]] = []  # (reference, Matcher) per criterion
+    totals: list[tuple[float, float]] = []
+    verdicts: list[tuple[str, str]] = []
+    gaps = []
+    for cv in cvs:
+        wanted = {k: v.score for k, v in ref.scores[cv].items()}
+        for name, value in runs[cv]["scores"].items():
+            if value is not None and name in wanted:
+                items.append((wanted[name], value))
+                if abs(wanted[name] - value) >= 2:
+                    gaps.append(
+                        {"cv": cv, "criterion": name, "reference": wanted[name], "model": value}
+                    )
+        scored = [
+            CriterionScore(criterion=k, score=v, evidence=[], reasoning="")
+            for k, v in wanted.items()
+        ]
+        total, verdict = recommend(scored, rubrics[cv], thresholds)
+        totals.append((total, runs[cv]["total"]))
+        verdicts.append((verdict, runs[cv]["recommendation"]))
+    if len(cvs) < MIN_LABELS:
+        return {"cvs": len(cvs), "needed": MIN_LABELS}
+    spread = math.sqrt(sum(statistics.pvariance(side) for side in zip(*totals, strict=True)) / 2)
+    names = ("reject", "review", "shortlist")
+    return {
+        "cvs": len(cvs),
+        "criteria": len(items),
+        "spearman": spearman(totals),
+        "spearman_95": interval(totals, spearman),
+        "mae_total": round(statistics.fmean(abs(a - b) for a, b in totals), 3),
+        "mean_reference": round(statistics.fmean(a for a, _ in totals), 3),
+        "mean_model": round(statistics.fmean(b for _, b in totals), 3),
+        "smd": round(statistics.fmean(b - a for a, b in totals) / spread, 3) if spread else None,
+        "qwk_criteria": weighted_kappa(items, range(6)),
+        "exact": ratio(sum(a == b for a, b in items), len(items)),
+        "within_one": ratio(sum(abs(a - b) <= 1 for a, b in items), len(items)),
+        "same_verdict": ratio(sum(a == b for a, b in verdicts), len(verdicts)),
+        "verdicts": {
+            f"{a} / {b}": n for a in names for b in names if (n := verdicts.count((a, b)))
+        },
+        "big_gaps": gaps,
+    }
 
 
 # ------------------------------------------------------------ scoring without labels (E8)

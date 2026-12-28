@@ -42,6 +42,24 @@ Không đo trùng lặp: bằng regex thì hai tiêu chí cùng nhắc "Python" 
 - **MAE**, tỉ lệ trùng mức và lệch không quá 1 mức.
 - Với quyết định mời phỏng vấn: kappa, precision, recall và số CV người muốn mời mà AI loại.
 
+## Khi không có chuyên gia để chấm
+
+Dự án không có người tuyển dụng nào chấm giúp 30 CV. Thay vì bỏ trống hay gọi điểm của AI là điểm của người, câu hỏi "AI chấm có đúng không" được tách thành những phần đo được:
+
+| Câu hỏi | Cách đo | Cần người chấm? | Yếu ở đâu |
+|---|---|---|---|
+| Điểm có phản ứng đúng với năng lực trong CV không? | E8: thêm hoặc bớt một năng lực, đáp án biết trước | Không | Mới có 10 phép thử |
+| Có bỏ sót điều CV đã ghi không? | E8: tiêu chí 0 điểm dù CV nhắc kỹ năng | Không | Cần đọc lại từng ca |
+| Chấm lại có ra như cũ không? | E6: chấm 3 lần | Không | Ổn định chưa chắc là đúng |
+| Model nhỏ chạy tại máy có kém model mạnh hơn nhiều không? | **Độ khớp với AI tham chiếu mạnh hơn** | Không | Hai AI có thể sai giống nhau |
+| Có giống người tuyển dụng không? | E1 | **Có** | **Chưa đo** |
+
+Nhãn tham chiếu (`data/labels/ai_reference.yaml`):
+- Do `claude-opus-5-6` đọc từng CV và chấm theo đúng rubric và thang 0 đến 5 của Matcher. Mỗi điểm trên 0 có một trích dẫn, test kiểm tra trích dẫn có thật trong CV.
+- Được commit trước khi đọc kết quả của lần chạy `qwen3.5:9b` đem ra so, nên không sửa theo kết quả đó.
+- **Không hoàn toàn độc lập:** Claude từng thấy mức phù hợp dự kiến của các CV và điểm Qwen cũ của 11 CV. Báo cáo tính riêng 19 CV còn lại.
+- Để ở file riêng, có cột riêng trong báo cáo, và không bao giờ gọi là điểm của người.
+
 ## Kỹ thuật ở bước chấm CV
 
 | Kỹ thuật | Nguồn và kết quả | Argus |
