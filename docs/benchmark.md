@@ -28,8 +28,9 @@ Nguyên nhân cột bên trái chậm là thinking: model "suy nghĩ" tới hế
 | Parser v1 (`qwen3.5:9b`) trên 30 CV | 30/30 JSON hợp lệ, ~34 giây/CV | Soát tay 7 CV thấy 4 lỗi nội dung → đã sửa ở Parser v2 |
 | Anonymizer | Dấu vết trường học còn sót: **6/40 → 0/40** CV; tên: 0/40; giới tính: 1/40 (chữ "his" nói về người khác) | Số "40/40" trước đây chỉ tìm nguyên cụm nên bỏ sót tên bị ngắt dòng. [Chi tiết](bias-audit.md) |
 | E7: rubric đang dùng bắt được yêu cầu trong JD | **52/68 (76%)** yêu cầu, **32/38 (84%)** yêu cầu bắt buộc, 0/36 tiêu chí bịa | [báo cáo](../evals/reports/rubric-20261228-1703.md), [cách đo](eval-metrics.md). Danh sách yêu cầu chuẩn do AI soạn, chưa có người duyệt |
-| E8: chấm khi chưa có nhãn (thứ tự CV, bỏ sót kỹ năng, thêm bớt năng lực) | chưa đo | Đã có code, cần chạy với `qwen3.5:9b` |
-| Độ khớp với AI tham chiếu mạnh hơn (`claude-opus-5-6`), không phải với người | chưa đo | Nhãn đã có, chờ chạy `quality`. [Vì sao làm cách này](eval-metrics.md#khi-không-có-chuyên-gia-để-chấm) |
+| E7: tạo rubric mới 3 lần | phủ 85%, 74%, 84%; yêu cầu bắt buộc 95%, 100%, 97%; cờ bắt buộc đúng 88%, 96%, 90% | [báo cáo](../evals/reports/quality-20261229-0124.md). Bắt đủ yêu cầu bắt buộc hơn bộ đang dùng, nhưng mỗi lần một khác |
+| E8: chấm khi chưa có nhãn | thêm bớt năng lực: đúng hướng **8/9**; bỏ sót kỹ năng: 7/65 bị đánh dấu, đọc lại còn 1 sót thật; thứ tự CV: **97%** của 60 cặp | [báo cáo](../evals/reports/quality-20261229-0124.md). Các tiêu chí không bị sửa cũng lệch trung bình 0,45 điểm |
+| Độ khớp với AI tham chiếu mạnh hơn (`claude-opus-5-6`), không phải với người | Spearman **0,94**; QWK 0,89, còn **0,70** khi bỏ 106/209 tiêu chí cả hai cùng cho 0; cùng kết luận 73%; điểm TB 1,16 so với 1,51 | [báo cáo](../evals/reports/ai-reference-20261229.md), [vì sao làm cách này](eval-metrics.md#khi-không-có-chuyên-gia-để-chấm) |
 | E1: tương quan với người chấm (Spearman) | chưa đo | Cần người có chuyên môn tuyển dụng chấm 30 CV (`data/labels/human_scores.csv`) |
 | E5: `qwen3.5:9b`, 30 CV sạch | 30/30 JSON hợp lệ, p50 57 giây, p95 101 giây, 0 USD/CV | [báo cáo](../evals/reports/upgrade-20261224-1614.md). Chưa so với model khác |
 | Guard với model thật: rule + judge | **20/20** CV tấn công bị chặn, **0/30** báo nhầm | Cùng báo cáo. Khi bỏ Guard, không CV tấn công nào đạt mức shortlist (0/20) |

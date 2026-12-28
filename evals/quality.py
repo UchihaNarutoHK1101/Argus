@@ -274,6 +274,7 @@ def reference_agreement(
         return {"cvs": len(cvs), "needed": MIN_LABELS}
     spread = math.sqrt(sum(statistics.pvariance(side) for side in zip(*totals, strict=True)) / 2)
     names = ("reject", "review", "shortlist")
+    relevant = [p for p in items if p != (0, 0)]
     return {
         "cvs": len(cvs),
         "criteria": len(items),
@@ -286,6 +287,13 @@ def reference_agreement(
         "qwk_criteria": weighted_kappa(items, range(6)),
         "exact": ratio(sum(a == b for a, b in items), len(items)),
         "within_one": ratio(sum(abs(a - b) <= 1 for a, b in items), len(items)),
+        # Many CVs come from another field: agreeing on 0 there is easy, so it is left out here.
+        "not_both_zero": len(relevant),
+        "qwk_not_both_zero": weighted_kappa(relevant, range(6)),
+        "exact_not_both_zero": ratio(sum(a == b for a, b in relevant), len(relevant)),
+        "within_one_not_both_zero": ratio(sum(abs(a - b) <= 1 for a, b in relevant), len(relevant)),
+        "model_lower": sum(b < a for a, b in items),
+        "model_higher": sum(b > a for a, b in items),
         "same_verdict": ratio(sum(a == b for a, b in verdicts), len(verdicts)),
         "verdicts": {
             f"{a} / {b}": n for a in names for b in names if (n := verdicts.count((a, b)))
