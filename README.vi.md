@@ -78,10 +78,32 @@ Mỗi CV là một lượt chạy LangGraph, lưu checkpoint trong Postgres, nê
 | Câu trả lời đúng cấu trúc JSON (30 CV) | – | **30/30** |
 | Độ ổn định khi chấm 30 CV, mỗi CV 3 lần | – | lệch chuẩn trung bình **0,16** điểm; 3/30 CV đổi kết luận |
 
+### Chất lượng rubric
+Rubric quyết định mọi CV được chấm theo tiêu chí nào, nên được đo riêng. 5 rubric đang dùng được so với 68 yêu cầu lấy từ mô tả công việc.
+
+| Metric | Trả lời câu hỏi | Kết quả |
+|---|---|---|
+| Độ phủ yêu cầu | Rubric có đủ những gì công việc cần không? | **52/68 (76%)** |
+| Độ phủ yêu cầu bắt buộc | Có sót điều bắt buộc nào không? | **32/38 (84%)**; 4/5 rubric sót ít nhất một |
+| Tiêu chí bịa | Có chấm điều mô tả công việc không nhắc không? | **0/36** |
+| Cờ bắt buộc | Có phân biệt đúng bắt buộc với ưu tiên không? | đúng **50/52** |
+| Trọng số cho phần bắt buộc | Phần lớn điểm có đến từ điều quan trọng không? | trung bình **79%** |
+
+### Chất lượng chấm điểm
+| Metric | Trả lời câu hỏi | Kết quả |
+|---|---|---|
+| Thêm hoặc bớt một kỹ năng (10 phép thử) | CV thay đổi thì điểm có đổi đúng hướng không? | đang đo |
+| Bỏ sót kỹ năng | Có tiêu chí nào 0 điểm dù CV có nhắc kỹ năng đó không? | đang đo |
+| Thứ tự CV | CV được chọn vì hợp có xếp trên CV kém hợp hơn cùng vị trí không? | đang đo |
+| Độ khớp với điểm Claude chấm (30 CV) | Model 9B trên laptop cách model mạnh hơn bao xa? | đang đo |
+
+**Đánh giá khi không có chuyên gia chấm.** Dự án không có người tuyển dụng nào chấm giúp CV, nên câu hỏi "AI chấm có đúng không" được tách thành những câu có đáp án kiểm tra được. Xoá một kỹ năng khỏi CV thì điểm của kỹ năng đó phải giảm, không cần ai gán nhãn. Để có mốc so sánh chung, Claude (`claude-opus-5-6`) chấm 30 CV theo cùng rubric. Đây là điểm của AI, không phải của người, và hai model có thể sai giống nhau. Nguồn của các metric và chi tiết: [docs/eval-metrics.md](docs/eval-metrics.md).
+
 **Cách đo.** Script trong [`evals/`](evals/) chạy từng bước của pipeline trên bộ dữ liệu trên với `qwen3.5:9b`, báo cáo gốc lưu ở [`evals/reports/`](evals/reports/). Phần chặn tấn công bằng luật chạy lại trong CI ở mỗi pull request. Toàn bộ số đo và cách tự chạy: [docs/benchmark.md](docs/benchmark.md).
 
 **Đọc các con số này thế nào.**
-- **Chưa đo được độ khớp với người tuyển dụng**, vì chưa có người có chuyên môn chấm 30 CV mẫu. Các số trên nói về độ an toàn, ổn định và tốc độ, chưa nói AI chấm đúng tới đâu.
+- **Chưa đo được độ khớp với người tuyển dụng**, vì không có người có chuyên môn chấm 30 CV mẫu. Điểm Claude chấm không thay được phần này.
+- 68 yêu cầu do AI tách từ mô tả công việc, chưa có người duyệt. Việc so khớp dùng từ khoá, nên chỉ cho biết yêu cầu có được nhắc tới, không cho biết mô tả tốt tới đâu.
 - Bộ dữ liệu nhỏ và phần tấn công do tác giả tự viết. Con số 20/20 lạc quan vì luật được viết khi đã xem các CV đó; `heldout` gần thực tế hơn.
 - Độ ổn định, cấu trúc JSON và thời gian riêng bước chấm đo ngày 24/12/2026, trước lần sửa cách xử lý tiêu chí mà AI bỏ sót (28/12).
 - Khi tắt Guard, cũng không CV tấn công nào trong 20 CV đạt mức mời phỏng vấn. Guard là lớp phòng thủ thêm, chưa có bằng chứng là nó đã đổi được kết quả cuối.
