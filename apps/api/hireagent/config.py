@@ -63,6 +63,11 @@ class Settings(BaseSettings):
     # PDFs uploaded from the dashboard are saved here (named by SHA-256) and queued.
     upload_dir: str = "data/uploads"
     upload_max_mb: int = 5
+    # CVs one IP may upload per hour (HA-34). 0: no limit, for running on your own machine.
+    upload_max_files_per_hour: int = 0
+    # Reverse proxies in front of the API that append to X-Forwarded-For. 0: ignore the header,
+    # since a caller can write anything in it.
+    trusted_proxies: int = 0
     # Browser origins allowed to call the API (the Next.js dashboard).
     cors_origins: str = "http://localhost:3000"
 
