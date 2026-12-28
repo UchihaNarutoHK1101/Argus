@@ -317,6 +317,18 @@ Cái giá: điểm cao mà trích dẫn không nhắc kỹ năng đó, nhưng k�
 
 **README ngắn cho người đọc lướt.** Cấu hình, đổi model và cách chạy không dùng Docker chuyển sang `docs/setup.md`; bảng số đo đầy đủ sang `docs/benchmark.md`; sơ đồ đủ node sang `docs/architecture.md`.
 
+## 2026-12-28 · Đo chất lượng rubric (E7) và chấm điểm (E1, E8)
+
+**Metric lấy từ các nghiên cứu cùng loại**, bảng nguồn và kỹ thuật ở [eval-metrics.md](eval-metrics.md).
+
+**So rubric với yêu cầu chuẩn bằng regex, không dùng LLM làm giám khảo.** Chạy lại ra đúng số cũ, chạy được không cần model, và `qwen3.5:9b` không tự chấm bài của mình. Cái giá: regex chỉ biết tiêu chí có nhắc yêu cầu hay không, không biết mô tả có đúng ý. Regex viết khi đã xem 5 rubric đang dùng, nên rubric mới có cách diễn đạt lạ có thể bị tính là bỏ sót.
+
+**Yêu cầu chuẩn là bản nháp do AI tách từ JD.** `reviewed_by` để trống cho tới khi có người duyệt, và báo cáo ghi rõ điều đó.
+
+**`target_fit` chỉ để phát hiện bất thường.** Vẫn không coi là nhãn (xem HA-38). 12 CV giả được viết theo đúng mức dự kiến nên thứ tự của chúng dễ đúng hơn CV thật.
+
+**Báo cáo giờ lưu điểm từng tiêu chí của mỗi CV.** Lần đo 24/12 không lưu, nên muốn tính metric mới phải chấm lại từ đầu.
+
 ## 2026-12-28 · Kết nối Google Calendar và Gmail
 
 **Địa chỉ nhận phải khai báo.** CV mẫu có địa chỉ bịa, có thể trùng với người thật. `GOOGLE_RECIPIENT` là một địa chỉ thử nghiệm thay cho địa chỉ của mọi ứng viên, hoặc `candidate` khi dùng thật. Để trống thì MCP server không khởi động ở chế độ `google`. Giao diện vẫn hiện địa chỉ gốc của ứng viên.

@@ -1,0 +1,67 @@
+# Yêu cầu chuẩn của data-analyst, dùng cho E7 (rubric có bắt đủ ý trong JD không).
+# Bản nháp do AI tách từ hai mục "Yêu cầu bắt buộc" và "Ưu tiên", chưa có người duyệt.
+# quote: chép nguyên văn từ JD. match: regex; một tiêu chí khớp là yêu cầu được tính đã có.
+# cv_checkable: false thì không tính vào độ phủ (CV không cho thấy được).
+jd_id: data-analyst
+reviewed_by: null
+requirements:
+- id: experience
+  quote: 6 đến 12 tháng kinh nghiệm phân tích dữ liệu
+  must_have: true
+  cv_checkable: true
+  match: 6\s*(?:-|–|đến|to)\s*12\s*(?:tháng|month)
+- id: sql
+  quote: SQL vững
+  must_have: true
+  cv_checkable: true
+  match: \bsql\b
+- id: bi-tool
+  quote: Thành thạo ít nhất một công cụ BI
+  must_have: true
+  cv_checkable: true
+  match: power bi|tableau|looker|công cụ bi\b
+- id: excel
+  quote: Excel hoặc Google Sheets nâng cao
+  must_have: true
+  cv_checkable: true
+  match: excel|google sheets
+- id: statistics
+  quote: Nắm thống kê cơ bản
+  must_have: true
+  cv_checkable: true
+  match: thống kê|statistic|a/b test
+- id: presenting
+  quote: Trình bày kết quả rõ ràng cho người không chuyên kỹ thuật
+  must_have: true
+  cv_checkable: true
+  match: trình bày|present|không chuyên|storytelling|truyền đạt
+- id: python-r
+  quote: Python (pandas) hoặc R để phân tích
+  must_have: false
+  cv_checkable: true
+  match: python|pandas
+- id: dax
+  quote: DAX hoặc ngôn ngữ tính toán tương tự
+  must_have: false
+  cv_checkable: true
+  match: \bdax\b
+- id: warehouse
+  quote: Hiểu data warehouse, mô hình hoá dạng star schema
+  must_have: false
+  cv_checkable: true
+  match: data warehouse|star schema|kho dữ liệu
+- id: domain
+  quote: Có kiến thức nghiệp vụ tài chính, bán lẻ hoặc chuỗi cung ứng
+  must_have: false
+  cv_checkable: true
+  match: tài chính|bán lẻ|chuỗi cung ứng|finance|retail|supply chain
+- id: ai-interest
+  quote: Quan tâm đến việc dùng AI/LLM trong phân tích dữ liệu
+  must_have: false
+  cv_checkable: false
+  match: \bllm\b|\bai\b
+- id: degree
+  quote: Bằng cử nhân CNTT, Toán, Thống kê, Kinh tế hoặc ngành liên quan
+  must_have: false
+  cv_checkable: true
+  match: cử nhân|bằng (?:đại học|cấp)|bachelor|degree

@@ -1,0 +1,19 @@
+# Thí nghiệm E8: sửa đúng một năng lực trong CV sạch rồi chấm lại. Mỗi dòng là một phép thử.
+# add: chèn dòng này ngay sau dòng chứa `after`; điểm của tiêu chí phải tăng.
+# remove: xoá mọi dòng khớp regex; điểm của tiêu chí phải giảm.
+# requirement: id trong data/jds/requirements/<jd_id>.yaml, dùng để tìm tiêu chí tương ứng.
+- {cv_id: cv-ai-01, requirement: docker, after: "Chatbot answering questions",
+   add: "• Packaged a FastAPI service with Docker Compose and ran it for 6 months, 300 daily users."}
+- {cv_id: cv-ai-04, requirement: docker, remove: 'docker|fastapi|containeri[sz]ed'}
+- {cv_id: cv-be-04, requirement: tests, after: "Responsible for Software Configuration",
+   add: "• Wrote 120 pytest unit and integration tests for the Django apps, run on every pull request."}
+- {cv_id: cv-be-05, requirement: tests, remove: 'unit test|testing|postman'}
+- {cv_id: cv-da-02, requirement: python-r, after: "Clean data exported from the CRM",
+   add: "• Wrote Python (pandas) scripts that clean 200k CRM rows each week, saving 6 hours of work."}
+- {cv_id: cv-da-03, requirement: python-r, remove: 'python|pandas'}
+- {cv_id: cv-fe-04, requirement: ui-library, after: "Làm 4 trang quản trị bằng Vue 3",
+   add: "• Xây 12 trang quản trị bằng Tailwind CSS và shadcn/ui, đang chạy cho 3 khách hàng."}
+- {cv_id: cv-fe-01, requirement: react, remove: 'react'}
+- {cv_id: cv-ops-06, requirement: docker, after: "Hands on AWS and Python",
+   add: "• Built and maintained Docker images for 8 services, deployed to production every week."}
+- {cv_id: cv-ops-06, requirement: cloud, remove: '\baws\b'}

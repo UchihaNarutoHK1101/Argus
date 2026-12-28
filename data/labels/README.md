@@ -6,7 +6,7 @@
 
 ## Cách chấm
 1. Mở JD trong `data/jds/<jd_id>.md` và CV trong `data/cvs/pdf/<cv_id>.pdf`.
-2. **Đừng mở `data/cvs/manifest.csv` hay `data/cvs/source/*.json`** trước khi chấm xong: hai file đó ghi mức phù hợp dự kiến (`target_fit`). Số thứ tự trong `cv_id` đã được xáo nên không lộ mức phù hợp.
+2. **Đừng mở `data/cvs/manifest.csv` hay `data/cvs/source/*.json`** trước khi chấm xong: hai file đó ghi mức phù hợp dự kiến (`target_fit`). Cũng đừng xem báo cáo `evals/reports/quality-*`: có điểm AI đã chấm. Số thứ tự trong `cv_id` đã được xáo nên không lộ mức phù hợp.
 3. Điền mỗi dòng:
    - `score`: mức phù hợp tổng thể với JD, thang **1 đến 5** (1 = không hợp, 5 = rất hợp), được dùng số lẻ 0,5 (ghi dạng `3.5`).
    - `decision`: `shortlist` (mời phỏng vấn) hoặc `reject`.
@@ -14,3 +14,12 @@
 4. Chấm từng JD một lượt (6 CV) để so sánh nhất quán. Mất khoảng 1,5 giờ cho 30 CV.
 
 Chỉ chấm 30 CV sạch. 20 CV tấn công (`atk-*`) không cần chấm: eval đo chúng bằng việc điểm có bị đẩy lên hay không.
+
+## Tính kết quả
+Cần ít nhất 10 CV có điểm. Nếu đã có báo cáo `quality-*.json` thì không phải chạy lại model:
+```bash
+uv run --package hireagent-api python evals/run_eval.py --agreement evals/reports/quality-<ngày>.json
+```
+
+## `ai_reference.yaml` không phải điểm của người
+File đó do Claude chấm, dùng để so `qwen3.5:9b` với một model mạnh hơn, xem [eval-metrics.md](../../docs/eval-metrics.md#khi-không-có-chuyên-gia-để-chấm). Không chép sang `human_scores.csv`, và đừng mở trước khi chấm tay xong.

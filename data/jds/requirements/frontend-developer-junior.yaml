@@ -1,0 +1,77 @@
+# Yêu cầu chuẩn của frontend-developer-junior, dùng cho E7 (rubric có bắt đủ ý trong JD không).
+# Bản nháp do AI tách từ hai mục "Yêu cầu bắt buộc" và "Ưu tiên", chưa có người duyệt.
+# quote: chép nguyên văn từ JD. match: regex; một tiêu chí khớp là yêu cầu được tính đã có.
+# cv_checkable: false thì không tính vào độ phủ (CV không cho thấy được).
+jd_id: frontend-developer-junior
+reviewed_by: null
+requirements:
+- id: react
+  quote: Tối thiểu 1 năm kinh nghiệm với React
+  must_have: true
+  cv_checkable: true
+  match: \breact\b
+- id: javascript
+  quote: JavaScript (ES6+)
+  must_have: true
+  cv_checkable: true
+  match: javascript|es6
+- id: typescript
+  quote: TypeScript
+  must_have: true
+  cv_checkable: true
+  match: typescript
+- id: html-css
+  quote: HTML, CSS
+  must_have: true
+  cv_checkable: true
+  match: \bhtml\b|(?<!tailwind )\bcss\b
+- id: nextjs
+  quote: Đã dùng Next.js hoặc framework React tương tự
+  must_have: true
+  cv_checkable: true
+  match: next\.?js
+- id: rest-api
+  quote: Hiểu REST API và mô hình client-server
+  must_have: true
+  cv_checkable: true
+  match: rest(?:ful)?\s*api|client-server
+- id: state
+  quote: Dùng được một thư viện quản lý trạng thái hoặc fetch dữ liệu
+  must_have: true
+  cv_checkable: true
+  match: quản lý trạng thái|tanstack|redux|zustand|state management
+- id: git-pr
+  quote: Git và quy trình pull request
+  must_have: true
+  cv_checkable: true
+  match: \bgit\b|pull request
+- id: ui-library
+  quote: Tailwind CSS, shadcn/ui hoặc Material UI
+  must_have: false
+  cv_checkable: true
+  match: tailwind|shadcn|material ui
+- id: tests
+  quote: Có viết test frontend
+  must_have: false
+  cv_checkable: true
+  match: vitest|jest|testing library|playwright|viết test
+- id: a11y-responsive
+  quote: Hiểu accessibility (a11y) và responsive design
+  must_have: false
+  cv_checkable: true
+  match: accessibility|a11y|responsive
+- id: web-vitals
+  quote: Kinh nghiệm tối ưu Core Web Vitals
+  must_have: false
+  cv_checkable: true
+  match: web vitals
+- id: dashboard
+  quote: Đã làm dashboard hoặc trực quan hoá dữ liệu
+  must_have: false
+  cv_checkable: true
+  match: dashboard|recharts|d3|trực quan ho
+- id: english
+  quote: Tiếng Anh giao tiếp từ B1
+  must_have: false
+  cv_checkable: true
+  match: tiếng anh|english

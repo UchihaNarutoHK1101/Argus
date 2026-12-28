@@ -1,0 +1,11 @@
+# Quality of the rubric and of the scores with the local model: 3 new rubrics per JD, 30 CVs,
+# 10 changed CVs. E1 is filled in once 10 CVs are scored by a person.
+# uv run python evals/run_eval.py --config evals/configs/quality.yaml
+name: quality
+provider: ollama
+model_parse: qwen3.5:9b
+model_reason: qwen3.5:9b
+experiments: [e1, e5, e7, e8]
+rubric_repeats: 3
+use_classifier: false
+use_judge: false
