@@ -1,6 +1,6 @@
 # Architecture
 
-Bản rút gọn: [README, mục Kiến trúc](../README.md#kiến-trúc). Quyết định thiết kế: [tradeoffs.md](tradeoffs.md).
+Bản rút gọn: [README, mục Kiến trúc](../README.vi.md#kiến-trúc). Quyết định thiết kế: [tradeoffs.md](tradeoffs.md).
 
 ## Sơ đồ đầy đủ
 

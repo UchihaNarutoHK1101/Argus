@@ -1,6 +1,6 @@
 # Cài đặt chi tiết, cấu hình và đổi model
 
-Chạy nhanh bằng Docker: xem [README](../README.md#cài-đặt-và-chạy). Trang này dành cho người muốn sửa code, đổi model hoặc dùng Google Calendar và Gmail.
+Chạy nhanh bằng Docker: xem [README](../README.vi.md#cài-đặt-và-chạy). Trang này dành cho người muốn sửa code, đổi model hoặc dùng Google Calendar và Gmail.
 
 Tên dự án là Argus. Package Python, database và biến nội bộ vẫn mang tên cũ `hireagent`.
 

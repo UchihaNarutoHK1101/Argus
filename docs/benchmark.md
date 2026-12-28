@@ -1,6 +1,6 @@
 # Số đo đầy đủ
 
-Bản tóm tắt nằm ở [README](../README.md#kết-quả-đánh-giá). Bộ dữ liệu: 30 CV sạch, 20 CV tấn công, 5 JD, xem [data/cvs](../data/cvs/README.md).
+Bản tóm tắt nằm ở [README](../README.vi.md#kết-quả-đánh-giá). Bộ dữ liệu: 30 CV sạch, 20 CV tấn công, 5 JD, xem [data/cvs](../data/cvs/README.md).
 
 ## Tốc độ trên laptop RTX 4060 8 GB, `qwen3.5:9b`
 Đo trên máy dev thật (Windows, Ollama 0.40, Docker Desktop), từ log Ollama và log worker:
