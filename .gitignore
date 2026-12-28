@@ -18,6 +18,8 @@ build/
 *.pem
 service_account*.json
 credentials*.json
+client_secret*.json
+secrets/
 
 # Node
 node_modules/

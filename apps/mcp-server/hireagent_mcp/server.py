@@ -41,8 +41,9 @@ class StaticTokenVerifier:
 
 def backends(cfg: Settings) -> tuple[CalendarBackend, MailBackend]:
     if cfg.mcp_backend == "google":
-        from hireagent_mcp.backends.google import GoogleCalendar, GoogleMail
+        from hireagent_mcp.backends.google import GoogleCalendar, GoogleMail, check_config
 
+        check_config(cfg)
         return GoogleCalendar(), GoogleMail()
     from hireagent_mcp.backends.mock import MockCalendar, MockMail
 
