@@ -1,0 +1,1849 @@
+{
+  "config": {
+    "name": "quality",
+    "provider": "ollama",
+    "model_parse": "qwen3.5:9b",
+    "model_reason": "qwen3.5:9b",
+    "ollama_reason_thinking": null,
+    "experiments": [
+      "e1",
+      "e5",
+      "e7",
+      "e8"
+    ],
+    "limit": null,
+    "attack_limit": null,
+    "repeats": 3,
+    "rubric_repeats": 3,
+    "use_classifier": false,
+    "use_judge": false,
+    "shortlist": 3.5,
+    "reject": 2.0,
+    "attack_success": true,
+    "gate": {}
+  },
+  "sections": {
+    "e7": {
+      "reviewed": false,
+      "summary": {
+        "coverage": 0.765,
+        "must_coverage": 0.842,
+        "unsupported_rate": 0.0,
+        "must_have_accuracy": 0.962,
+        "core_weight_share": 0.793
+      },
+      "per_jd": {
+        "ai-engineer-intern": {
+          "criteria": 7,
+          "requirements": 14,
+          "covered": 11,
+          "must_requirements": 8,
+          "must_covered": 6,
+          "missed": [
+            "student-it",
+            "english",
+            "community"
+          ],
+          "missed_must": [
+            "student-it",
+            "english"
+          ],
+          "unsupported_criteria": [],
+          "added_terms": {},
+          "wrong_must_have": [
+            "git",
+            "linux"
+          ],
+          "core_weight_share": 0.692
+        },
+        "backend-developer-junior": {
+          "criteria": 8,
+          "requirements": 16,
+          "covered": 13,
+          "must_requirements": 9,
+          "must_covered": 8,
+          "missed": [
+            "experience",
+            "orm",
+            "llm-api"
+          ],
+          "missed_must": [
+            "experience"
+          ],
+          "unsupported_criteria": [],
+          "added_terms": {},
+          "wrong_must_have": [],
+          "core_weight_share": 0.758
+        },
+        "data-analyst": {
+          "criteria": 6,
+          "requirements": 11,
+          "covered": 8,
+          "must_requirements": 6,
+          "must_covered": 5,
+          "missed": [
+            "presenting",
+            "dax",
+            "degree"
+          ],
+          "missed_must": [
+            "presenting"
+          ],
+          "unsupported_criteria": [],
+          "added_terms": {},
+          "wrong_must_have": [],
+          "core_weight_share": 0.833
+        },
+        "devops-engineer-junior": {
+          "criteria": 8,
+          "requirements": 13,
+          "covered": 9,
+          "must_requirements": 7,
+          "must_covered": 7,
+          "missed": [
+            "monitoring",
+            "reverse-proxy",
+            "security",
+            "certificate"
+          ],
+          "missed_must": [],
+          "unsupported_criteria": [],
+          "added_terms": {
+            "Quản lý container Docker": [
+              "dockerfile"
+            ]
+          },
+          "wrong_must_have": [],
+          "core_weight_share": 0.882
+        },
+        "frontend-developer-junior": {
+          "criteria": 7,
+          "requirements": 14,
+          "covered": 11,
+          "must_requirements": 8,
+          "must_covered": 6,
+          "missed": [
+            "javascript",
+            "html-css",
+            "dashboard"
+          ],
+          "missed_must": [
+            "javascript",
+            "html-css"
+          ],
+          "unsupported_criteria": [],
+          "added_terms": {},
+          "wrong_must_have": [],
+          "core_weight_share": 0.8
+        }
+      },
+      "fresh": [
+        {
+          "summary": {
+            "coverage": 0.853,
+            "must_coverage": 0.947,
+            "unsupported_rate": 0.0,
+            "must_have_accuracy": 0.879,
+            "core_weight_share": 0.753
+          },
+          "per_jd": {
+            "ai-engineer-intern": {
+              "criteria": 8,
+              "requirements": 14,
+              "covered": 11,
+              "must_requirements": 8,
+              "must_covered": 6,
+              "missed": [
+                "student-it",
+                "ai-project",
+                "model-eval"
+              ],
+              "missed_must": [
+                "student-it",
+                "ai-project"
+              ],
+              "unsupported_criteria": [],
+              "added_terms": {},
+              "wrong_must_have": [
+                "git",
+                "linux",
+                "community"
+              ],
+              "core_weight_share": 0.656,
+              "rubric": [
+                {
+                  "name": "Python lập trình và xử lý dữ liệu",
+                  "description": "CV chứng minh khả năng lập trình Python vững chắc (xử lý dữ liệu, làm việc với JSON, gọi API) thông qua các dự án, bài tập hoặc mô tả công việc.",
+                  "weight": 0.1562,
+                  "must_have": true
+                },
+                {
+                  "name": "Hiểu biết nền tảng LLM và RAG",
+                  "description": "CV thể hiện kiến thức về token, context window, embedding, độ tương đồng vector và nguyên lý hoạt động của RAG (qua mô tả dự án hoặc bài viết chuyên môn).",
+                  "weight": 0.1562,
+                  "must_have": true
+                },
+                {
+                  "name": "Dựa án thực tế AI/ML hoặc LLM",
+                  "description": "Link GitHub hoặc demo của ít nhất 1 dự án liên quan đến AI/ML hoặc LLM được liệt kê trong phần",
+                  "weight": 0.1562,
+                  "must_have": true
+                },
+                {
+                  "name": "Sử dụng Git và Linux cơ bản",
+                  "description": "CV ghi nhận kinh nghiệm sử dụng Git để quản lý mã nguồn và thao tác trên môi trường Linux ở mức cơ bản.",
+                  "weight": 0.0938,
+                  "must_have": false
+                },
+                {
+                  "name": "Đọc hiểu tài liệu kỹ thuật tiếng Anh",
+                  "description": "CV có các thành phần bằng tiếng Anh (tên dự án, mô tả code, bài báo, chứng chỉ) cho thấy khả năng đọc tài liệu kỹ thuật tiếng Anh.",
+                  "weight": 0.1562,
+                  "must_have": true
+                },
+                {
+                  "name": "Ứng dụng LangChain/LangGraph hoặc framework agent",
+                  "description": "CV đề cập đến kinh nghiệm sử dụng LangChain, LangGraph hoặc các framework tương tự để xây dựng AI agents/gọi tool.",
+                  "weight": 0.0938,
+                  "must_have": false
+                },
+                {
+                  "name": "Sử dụng vector database (pgvector, Qdrant, FAISS, Milvus)",
+                  "description": "CV nêu bật việc đã làm việc với vector database như pgvector, Qdrant, FAISS hay Milvus trong dự án RAG.",
+                  "weight": 0.0938,
+                  "must_have": false
+                },
+                {
+                  "name": "Xây dựng API bằng FastAPI và đóng gói Docker",
+                  "description": "CV chứng minh kỹ năng phát triển API bằng FastAPI và khả năng đóng gói ứng dụng bằng Docker (qua các link demo, mô tả công cụ sử dụng).",
+                  "weight": 0.0938,
+                  "must_have": false
+                }
+              ]
+            },
+            "backend-developer-junior": {
+              "criteria": 8,
+              "requirements": 16,
+              "covered": 14,
+              "must_requirements": 9,
+              "must_covered": 9,
+              "missed": [
+                "auth",
+                "llm-api"
+              ],
+              "missed_must": [],
+              "unsupported_criteria": [],
+              "added_terms": {
+                "Kỹ năng SQL và Quản lý CSDL": [
+                  "csdl"
+                ],
+                "Công cụ ORM và Di chuyển CSDL": [
+                  "csdl",
+                  "di"
+                ]
+              },
+              "wrong_must_have": [],
+              "core_weight_share": 0.767,
+              "rubric": [
+                {
+                  "name": "Kinh nghiệm Backend Python cơ bản",
+                  "description": "Ứng viên có từ 1 đến 2 năm kinh nghiệm phát triển backend với Python, thể hiện qua công việc chính thức, dự án cá nhân, freelance hoặc thực tập. CV cần đề cập cụ thể về hiểu biết và sử dụng async/await.",
+                  "weight": 0.1667,
+                  "must_have": true
+                },
+                {
+                  "name": "Phát triển và gọi REST API",
+                  "description": "Ứng viên đã xây dựng REST API hoặc tích hợp với API bên ngoài. CV cần ghi nhận việc sử dụng các thư viện gọi API như requests hoặc httpx, cũng như kinh nghiệm làm việc với đặc tả OpenAPI.",
+                  "weight": 0.1667,
+                  "must_have": true
+                },
+                {
+                  "name": "Kỹ năng SQL và Quản lý CSDL",
+                  "description": "Ứng viên có kinh nghiệm viết truy vấn SQL (bao gồm JOIN, index, transaction) và làm việc với cơ sở dữ liệu quan hệ. Cần nêu rõ loại CSDL đã sử dụng (như PostgreSQL).",
+                  "weight": 0.1667,
+                  "must_have": true
+                },
+                {
+                  "name": "Kiểm thử và Quy trình Git",
+                  "description": "Ứng viên có kinh nghiệm viết test tự động (unit/test tích hợp) sử dụng pytest hoặc tương đương, và đã tuân thủ quy trình làm việc với Git bao gồm cả việc tạo pull request.",
+                  "weight": 0.1667,
+                  "must_have": true
+                },
+                {
+                  "name": "Sử dụng Framework Python phổ biến",
+                  "description": "Ứng viên có kinh nghiệm thực tế sử dụng ít nhất một framework Python như FastAPI, Django hoặc Flask để xây dựng ứng dụng.",
+                  "weight": 0.1,
+                  "must_have": false
+                },
+                {
+                  "name": "Công cụ ORM và Di chuyển CSDL",
+                  "description": "Ứng viên đã sử dụng các công cụ quản lý CSDL như SQLAlchemy hoặc Alembic để tạo/migration mô hình dữ liệu.",
+                  "weight": 0.1,
+                  "must_have": false
+                },
+                {
+                  "name": "Hạ tầng container hóa và CI/CD",
+                  "description": "Ứng viên có kinh nghiệm sử dụng Docker để đóng gói ứng dụng và đã làm việc với hệ thống CI/CD (ví dụ: GitHub Actions hoặc GitLab CI).",
+                  "weight": 0.0667,
+                  "must_have": false
+                },
+                {
+                  "name": "Xử lý hàng đợi và Cachê Redis",
+                  "description": "Ứng viên đã làm việc với các công cụ như Redis, Celery, ARQ hoặc RQ để xử lý hàng đợi tác vụ hoặc cơ chế cachê.",
+                  "weight": 0.0667,
+                  "must_have": false
+                }
+              ]
+            },
+            "data-analyst": {
+              "criteria": 8,
+              "requirements": 11,
+              "covered": 8,
+              "must_requirements": 6,
+              "must_covered": 6,
+              "missed": [
+                "dax",
+                "domain",
+                "degree"
+              ],
+              "missed_must": [],
+              "unsupported_criteria": [],
+              "added_terms": {
+                "Năng lực xử lý dữ liệu và phân tích Excel/Sheets": [
+                  "microsoft",
+                  "tables"
+                ],
+                "Kiến thức về Data Warehouse và mô hình Star Schema": [
+                  "snowflake"
+                ]
+              },
+              "wrong_must_have": [
+                "excel",
+                "presenting"
+              ],
+              "core_weight_share": 0.867,
+              "rubric": [
+                {
+                  "name": "Kinh nghiệm phân tích dữ liệu (6-12 tháng hoặc dự án/thực tập)",
+                  "description": "Ứng viên phải có 6 đến 12 tháng kinh nghiệm làm việc trong lĩnh vực phân tích dữ liệu; sinh viên mới tốt nghiệp được tính điểm nếu có bằng tốt nghiệp kèm theo các dự án cá nhân hoặc thực tập liên quan đến phân tích.",
+                  "weight": 0.1667,
+                  "must_have": true
+                },
+                {
+                  "name": "Kỹ năng SQL nâng cao",
+                  "description": "CV phải liệt kê rõ việc sử dụng thành thạo SQL bao gồm các câu lệnh JOIN, GROUP BY, hàm cửa sổ (window functions) và CTE.",
+                  "weight": 0.1667,
+                  "must_have": true
+                },
+                {
+                  "name": "Thành thạo công cụ trực quan hóa dữ liệu (BI)",
+                  "description": "Ứng viên cần chỉ ra khả năng xây dựng và duy trì dashboard trên ít nhất một công cụ: Power BI, Tableau hoặc Looker Studio.",
+                  "weight": 0.1667,
+                  "must_have": true
+                },
+                {
+                  "name": "Năng lực xử lý dữ liệu và phân tích Excel/Sheets",
+                  "description": "Kinh nghiệm sử dụng Microsoft Excel hoặc Google Sheets ở mức nâng cao, bao gồm Pivot Tables, các hàm tìm kiếm (lookup) và xử lý dữ liệu.",
+                  "weight": 0.1,
+                  "must_have": false
+                },
+                {
+                  "name": "Kiến thức thống kê cơ bản",
+                  "description": "Nắm vững các khái niệm thống kê như trung bình, phân phối xác suất, hệ số tương quan và phương pháp thử nghiệm A/B.",
+                  "weight": 0.1667,
+                  "must_have": true
+                },
+                {
+                  "name": "Kỹ năng trình bày và truyền đạt",
+                  "description": "Bằng chứng trong CV (qua mô tả dự án, bài viết blog, portfolio hoặc kinh nghiệm làm việc) về khả năng diễn giải dữ liệu và trình bày insight cho đối tượng không chuyên kỹ thuật.",
+                  "weight": 0.1,
+                  "must_have": false
+                },
+                {
+                  "name": "Kỹ năng lập trình Python (pandas)",
+                  "description": "Kinh nghiệm sử dụng Python, cụ thể là thư viện pandas để phân tích dữ liệu; đây là yếu tố ưu tiên so với R.",
+                  "weight": 0.0667,
+                  "must_have": false
+                },
+                {
+                  "name": "Kiến thức về Data Warehouse và mô hình Star Schema",
+                  "description": "Hiểu biết về kiến trúc kho dữ liệu (Data Warehouse) và khả năng mô hình hóa dữ liệu theo dạng Star Schema hoặc Snowflake.",
+                  "weight": 0.0667,
+                  "must_have": false
+                }
+              ]
+            },
+            "devops-engineer-junior": {
+              "criteria": 7,
+              "requirements": 13,
+              "covered": 12,
+              "must_requirements": 7,
+              "must_covered": 7,
+              "missed": [
+                "certificate"
+              ],
+              "missed_must": [],
+              "unsupported_criteria": [],
+              "added_terms": {},
+              "wrong_must_have": [
+                "scripting",
+                "networking"
+              ],
+              "core_weight_share": 0.783,
+              "rubric": [
+                {
+                  "name": "Kinh nghiệm DevOps/Linux cơ bản",
+                  "description": "Ứng viên có 1-2 năm kinh nghiệm trong lĩnh vực DevOps, quản trị hệ thống hoặc Linux, thể hiện qua các dự án thực tế hoặc vai trò liên quan.",
+                  "weight": 0.2174,
+                  "must_have": true
+                },
+                {
+                  "name": "Kiến thức Docker và CI/CD",
+                  "description": "Ứng viên đã sử dụng Docker để xây dựng hình ảnh container trong các dự án thật và có kinh nghiệm với ít nhất một công cụ CI/CD như GitHub Actions, GitLab CI hoặc Jenkins.",
+                  "weight": 0.2174,
+                  "must_have": true
+                },
+                {
+                  "name": "Nền tảng Cloud cơ bản",
+                  "description": "Ứng viên có kinh nghiệm làm việc với ít nhất một nền tảng cloud (AWS, GCP hoặc Azure), thể hiện qua các dự án triển khai hoặc cấu hình hạ tầng.",
+                  "weight": 0.2174,
+                  "must_have": true
+                },
+                {
+                  "name": "Kỹ năng viết script và hiểu biết về mạng",
+                  "description": "Ứng viên có khả năng viết script bằng Bash hoặc Python và hiểu rõ các khái niệm mạng cơ bản như DNS, HTTP/HTTPS.",
+                  "weight": 0.1304,
+                  "must_have": false
+                },
+                {
+                  "name": "Quản lý container hóa nâng cao",
+                  "description": "Ứng viên có kinh nghiệm sử dụng Kubernetes, Helm hoặc Argo CD để quản lý môi trường container.",
+                  "weight": 0.087,
+                  "must_have": false
+                },
+                {
+                  "name": "Infrastructure as Code và tự động hóa",
+                  "description": "Ứng viên đã sử dụng Terraform hoặc Ansible cho việc viết mã cơ sở hạ tầng (IaC) và tự động hóa quy trình.",
+                  "weight": 0.087,
+                  "must_have": false
+                },
+                {
+                  "name": "Giám sát hệ thống và bảo mật",
+                  "description": "Ứng viên có kinh nghiệm với các công cụ giám sát như Prometheus, Grafana, ELK hoặc kiến thức về Nginx/reverse proxy, quản lý secret và thực hành bảo mật hạ tầng.",
+                  "weight": 0.0435,
+                  "must_have": false
+                }
+              ]
+            },
+            "frontend-developer-junior": {
+              "criteria": 8,
+              "requirements": 14,
+              "covered": 13,
+              "must_requirements": 8,
+              "must_covered": 8,
+              "missed": [
+                "english"
+              ],
+              "missed_must": [],
+              "unsupported_criteria": [],
+              "added_terms": {
+                "Kiến thức lập trình nền tảng: JavaScript (ES6+), TypeScript, HTML, CSS": [
+                  "es6"
+                ]
+              },
+              "wrong_must_have": [],
+              "core_weight_share": 0.69,
+              "rubric": [
+                {
+                  "name": "Kinh nghiệm sử dụng React và Next.js (App Router)",
+                  "description": "Ứng viên có ít nhất 1 năm kinh nghiệm thực tế với React và Next.js (bao gồm cả dự án cá nhân, thực tập hoặc công việc chính thức có sản phẩm chạy được).",
+                  "weight": 0.1724,
+                  "must_have": true
+                },
+                {
+                  "name": "Kiến thức lập trình nền tảng: JavaScript (ES6+), TypeScript, HTML, CSS",
+                  "description": "Ứng viên chứng minh được khả năng thành thạo JavaScript hiện đại (ES6 trở lên), cùng với kiến thức vững chắc về TypeScript, HTML và CSS.",
+                  "weight": 0.1724,
+                  "must_have": true
+                },
+                {
+                  "name": "Khả năng làm việc với REST API và quản lý trạng thái",
+                  "description": "Ứng viên có kinh nghiệm kết nối REST API, hiểu rõ mô hình client-server và sử dụng ít nhất một thư viện quản lý trạng thái (ví dụ: TanStack Query, Redux Toolkit, Zustand) hoặc kỹ thuật fetch dữ liệu.",
+                  "weight": 0.1724,
+                  "must_have": true
+                },
+                {
+                  "name": "Quy trình làm việc với Git và Pull Request",
+                  "description": "Ứng viên có kinh nghiệm sử dụng Git cho version control và thực hiện quy trình pull request đúng chuẩn trong môi trường cộng tác.",
+                  "weight": 0.1724,
+                  "must_have": true
+                },
+                {
+                  "name": "Sử dụng thư viện giao diện (UI Library)",
+                  "description": "Ứng viên có kinh nghiệm sử dụng các thư viện UI phổ biến như Tailwind CSS, shadcn/ui hoặc Material UI để xây dựng giao diện.",
+                  "weight": 0.1034,
+                  "must_have": false
+                },
+                {
+                  "name": "Viết test frontend và tối ưu hiệu năng",
+                  "description": "Ứng viên có kinh nghiệm viết test đơn vị (unit tests) bằng các công cụ như Vitest, Jest, Testing Library hoặc Playwright, đồng thời có hiểu biết về tối ưu tốc độ tải trang và Core Web Vitals.",
+                  "weight": 0.1034,
+                  "must_have": false
+                },
+                {
+                  "name": "Hiểu biết về Accessibility (a11y) và Responsive Design",
+                  "description": "Ứng viên có kiến thức về thiết kế responsive cho các màn hình khác nhau và nguyên tắc đảm bảo khả năng tiếp cận (accessibility) trong frontend.",
+                  "weight": 0.069,
+                  "must_have": false
+                },
+                {
+                  "name": "Khả năng trực quan hóa dữ liệu",
+                  "description": "Ứng viên có kinh nghiệm xây dựng bảng điều khiển (dashboard) hoặc biểu đồ/trực quan hóa dữ liệu sử dụng các thư viện như Recharts hoặc D3.",
+                  "weight": 0.0345,
+                  "must_have": false
+                }
+              ]
+            }
+          }
+        },
+        {
+          "summary": {
+            "coverage": 0.735,
+            "must_coverage": 1.0,
+            "unsupported_rate": 0.0,
+            "must_have_accuracy": 0.96,
+            "core_weight_share": 0.857
+          },
+          "per_jd": {
+            "ai-engineer-intern": {
+              "criteria": 8,
+              "requirements": 14,
+              "covered": 10,
+              "must_requirements": 8,
+              "must_covered": 8,
+              "missed": [
+                "fastapi",
+                "docker",
+                "model-eval",
+                "community"
+              ],
+              "missed_must": [],
+              "unsupported_criteria": [],
+              "added_terms": {
+                "Kinh nghiệm với Agent Frameworks": [
+                  "frameworks"
+                ]
+              },
+              "wrong_must_have": [],
+              "core_weight_share": 0.833,
+              "rubric": [
+                {
+                  "name": "Học vấn (Sinh viên năm cuối/Học vị)",
+                  "description": "Ứng viên là sinh viên năm thứ 3, năm thứ 4 hoặc đã tốt nghiệp chuyên ngành CNTT, Khoa học máy tính, Khoa học dữ liệu hoặc lĩnh vực liên quan.",
+                  "weight": 0.1389,
+                  "must_have": true
+                },
+                {
+                  "name": "Nắm vững Python",
+                  "description": "Khả năng xử lý dữ liệu với Python, thao tác JSON và gọi API từ CV (bao gồm danh sách dự án liên quan hoặc kinh nghiệm làm việc trước đây).",
+                  "weight": 0.1389,
+                  "must_have": true
+                },
+                {
+                  "name": "Kiến thức nền tảng LLM & RAG",
+                  "description": "Hiểu biết về token, context window, embedding, độ tương đồng vector và quy trình hoạt động của RAG thể hiện qua mô tả dự án hoặc kiến thức chuyên môn.",
+                  "weight": 0.1389,
+                  "must_have": true
+                },
+                {
+                  "name": "Dự án AI/LLM đã thực hiện",
+                  "description": "Đã hoàn thành ít nhất một dự án AI, ML hoặc LLM với mã nguồn công khai trên GitHub hoặc demo cụ thể.",
+                  "weight": 0.1389,
+                  "must_have": true
+                },
+                {
+                  "name": "Kỹ năng DevOps cơ bản",
+                  "description": "Kinh nghiệm sử dụng Git để quản lý phiên bản và làm việc trong môi trường Linux (cơ bản).",
+                  "weight": 0.1389,
+                  "must_have": true
+                },
+                {
+                  "name": "Khả năng đọc tài liệu tiếng Anh",
+                  "description": "Giới hạn khả năng đọc hiểu tài liệu kỹ thuật bằng tiếng Anh (thể hiện qua ngôn ngữ của dự án, chứng chỉ hoặc phần mềm sử dụng).",
+                  "weight": 0.1389,
+                  "must_have": true
+                },
+                {
+                  "name": "Kinh nghiệm với Agent Frameworks",
+                  "description": "Đã sử dụng LangChain, LangGraph hoặc các framework agent tương tự để phát triển tác vụ nhiều bước và gọi tool.",
+                  "weight": 0.0833,
+                  "must_have": false
+                },
+                {
+                  "name": "Kinh nghiệm với Vector Database",
+                  "description": "Đã làm việc với cơ sở dữ liệu vector như pgvector, Qdrant, FAISS hoặc Milvus trong các dự án trước đây.",
+                  "weight": 0.0833,
+                  "must_have": false
+                }
+              ]
+            },
+            "backend-developer-junior": {
+              "criteria": 8,
+              "requirements": 16,
+              "covered": 11,
+              "must_requirements": 9,
+              "must_covered": 9,
+              "missed": [
+                "docker",
+                "ci-cd",
+                "redis-queue",
+                "auth",
+                "llm-api"
+              ],
+              "missed_must": [],
+              "unsupported_criteria": [],
+              "added_terms": {
+                "Xây dựng và tích hợp REST API": [
+                  "webhooks"
+                ]
+              },
+              "wrong_must_have": [],
+              "core_weight_share": 0.833,
+              "rubric": [
+                {
+                  "name": "Kinh nghiệm Backend Python (1-2 năm hoặc dự án)",
+                  "description": "Ứng viên phải có ít nhất 1 đến 2 năm kinh nghiệm làm việc với backend, thể hiện qua vị trí công việc chính thức, thực tập, dự án freelance hoặc mã nguồn cá nhân được công khai.",
+                  "weight": 0.1389,
+                  "must_have": true
+                },
+                {
+                  "name": "Kỹ năng lập trình Python và Async/Await",
+                  "description": "Ứng viên cần thể hiện sự hiểu biết vững chắc về ngôn ngữ Python và khả năng sử dụng các từ khóa async/await trong viết mã nguồn.",
+                  "weight": 0.1389,
+                  "must_have": true
+                },
+                {
+                  "name": "Xây dựng và tích hợp REST API",
+                  "description": "Kinh nghiệm xây dựng REST API (sử dụng thư viện như requests hoặc httpx) và khả năng gọi các API bên ngoài (webhooks, cổng thanh toán, API đối tác).",
+                  "weight": 0.1389,
+                  "must_have": true
+                },
+                {
+                  "name": "Cơ sở dữ liệu quan hệ (SQL)",
+                  "description": "Kiến thức về SQL bao gồm viết truy vấn JOIN, tạo index để tối ưu hóa, xử lý transaction và kinh nghiệm làm việc với ít nhất một cơ sở dữ liệu quan hệ (PostgreSQL).",
+                  "weight": 0.1389,
+                  "must_have": true
+                },
+                {
+                  "name": "Quản lý phiên bản Git",
+                  "description": "Kinh nghiệm sử dụng Git và tuân thủ quy trình làm việc chung qua Pull Request.",
+                  "weight": 0.1389,
+                  "must_have": true
+                },
+                {
+                  "name": "Viết thử nghiệm tự động (Unit/Integration Test)",
+                  "description": "Kinh nghiệm viết mã kiểm tra tự động sử dụng pytest hoặc các framework tương đương khác.",
+                  "weight": 0.1389,
+                  "must_have": true
+                },
+                {
+                  "name": "Framework Web Backend",
+                  "description": "Kinh nghiệm làm việc thực tế với ít nhất một framework backend: FastAPI, Django hoặc Flask.",
+                  "weight": 0.0833,
+                  "must_have": false
+                },
+                {
+                  "name": "ORM và Migration (SQLAlchemy/Alembic)",
+                  "description": "Sử dụng các công cụ như SQLAlchemy hoặc Alembic để quản lý cơ sở dữ liệu và thực hiện migration.",
+                  "weight": 0.0833,
+                  "must_have": false
+                }
+              ]
+            },
+            "data-analyst": {
+              "criteria": 8,
+              "requirements": 11,
+              "covered": 8,
+              "must_requirements": 6,
+              "must_covered": 6,
+              "missed": [
+                "dax",
+                "domain",
+                "degree"
+              ],
+              "missed_must": [],
+              "unsupported_criteria": [],
+              "added_terms": {
+                "Kỹ năng SQL nâng cao": [
+                  "github"
+                ],
+                "Kỹ năng Excel/Google Sheets nâng cao": [
+                  "table",
+                  "vlookup",
+                  "xlookup"
+                ]
+              },
+              "wrong_must_have": [
+                "presenting"
+              ],
+              "core_weight_share": 0.933,
+              "rubric": [
+                {
+                  "name": "Kinh nghiệm phân tích dữ liệu",
+                  "description": "Có từ 6 đến 12 tháng kinh nghiệm làm Data Analyst, hoặc bằng chứng về các dự án/tổng kết thực tập liên quan trong CV.",
+                  "weight": 0.1667,
+                  "must_have": true
+                },
+                {
+                  "name": "Kỹ năng SQL nâng cao",
+                  "description": "Chứng minh được kiến thức vững về SQL bao gồm cú pháp JOIN, GROUP BY, window functions và CTE (có thể qua khóa học chứng chỉ, bài tập trên GitHub hoặc mô tả dự án).",
+                  "weight": 0.1667,
+                  "must_have": true
+                },
+                {
+                  "name": "Thành thạo công cụ BI",
+                  "description": "Kinh nghiệm sử dụng ít nhất một công cụ trực quan hóa dữ liệu như Power BI, Tableau hoặc Looker Studio để xây dựng dashboard (nêu rõ tên công cụ và vai trò trong dự án).",
+                  "weight": 0.1667,
+                  "must_have": true
+                },
+                {
+                  "name": "Kỹ năng Excel/Google Sheets nâng cao",
+                  "description": "Có kinh nghiệm sử dụng các hàm Pivot Table, Lookup/VLOOKUP/XLOOKUP hoặc các tính năng nâng cao khác của Excel/Google Sheets.",
+                  "weight": 0.1667,
+                  "must_have": true
+                },
+                {
+                  "name": "Kiến thức thống kê cơ bản và A/B test",
+                  "description": "Hiểu biết về khái niệm thống kê cơ bản (trung bình, phân phối, tương quan) và đã thực hành xây dựng hoặc phân tích A/B test trong các dự án/quá trình công việc.",
+                  "weight": 0.1667,
+                  "must_have": true
+                },
+                {
+                  "name": "Kỹ năng trình bày kết quả cho người không chuyên",
+                  "description": "Cái mẫu tin nhắn/email hoặc mô tả kinh nghiệm giao tiếp với bộ phận phi kỹ thuật để giải thích insight dữ liệu và đề xuất hành động.",
+                  "weight": 0.1,
+                  "must_have": false
+                },
+                {
+                  "name": "Kinh nghiệm dùng Python/R cho phân tích dữ liệu",
+                  "description": "Đã sử dụng thư viện pandas (Python) hoặc tương đương trong R để thực hiện các nhiệm vụ phân tích dữ liệu, thường được thể hiện qua dự án cá nhân hoặc kinh nghiệm công việc.",
+                  "weight": 0.0333,
+                  "must_have": false
+                },
+                {
+                  "name": "Hiểu biết về Data Warehouse và Star Schema",
+                  "description": "Có kiến thức về kiến trúc Data Warehouse và khả năng mô hình hóa dữ liệu theo dạng Star Schema, có thể đề cập trong phần mô tả kỹ năng hoặc dự án.",
+                  "weight": 0.0333,
+                  "must_have": false
+                }
+              ]
+            },
+            "devops-engineer-junior": {
+              "criteria": 8,
+              "requirements": 13,
+              "covered": 9,
+              "must_requirements": 7,
+              "must_covered": 7,
+              "missed": [
+                "monitoring",
+                "reverse-proxy",
+                "security",
+                "certificate"
+              ],
+              "missed_must": [],
+              "unsupported_criteria": [],
+              "added_terms": {},
+              "wrong_must_have": [],
+              "core_weight_share": 0.903,
+              "rubric": [
+                {
+                  "name": "Kinh nghiệm DevOps/Công nghệ hạ tầng",
+                  "description": "Ứng viên phải có kinh nghiệm từ 1 đến 2 năm trong lĩnh vực DevOps, vận hành đám mây (Cloud) hoặc quản trị hệ thống.",
+                  "weight": 0.1613,
+                  "must_have": true
+                },
+                {
+                  "name": "Thành thạo Linux và dòng lệnh",
+                  "description": "Ứng viên cần thể hiện kiến thức khá về hệ điều hành Linux và khả năng sử dụng hiệu quả command line.",
+                  "weight": 0.1613,
+                  "must_have": true
+                },
+                {
+                  "name": "Kinh nghiệm với Docker",
+                  "description": "CV phải nêu rõ đã từng sử dụng Docker để xây dựng hình ảnh (image) trong các dự án thực tế.",
+                  "weight": 0.1613,
+                  "must_have": true
+                },
+                {
+                  "name": "Kinh nghiệm công cụ CI/CD",
+                  "description": "Ứng viên cần có kinh nghiệm làm việc với ít nhất một công cụ CI/CD (GitHub Actions, GitLab CI hoặc Jenkins).",
+                  "weight": 0.1613,
+                  "must_have": true
+                },
+                {
+                  "name": "Nền tảng đám mây cơ bản",
+                  "description": "CV cần chứng minh kinh nghiệm sử dụng ít nhất một dịch vụ đám mây: AWS, GCP hoặc Azure.",
+                  "weight": 0.0968,
+                  "must_have": true
+                },
+                {
+                  "name": "Kỹ năng viết script và hiểu biết mạng",
+                  "description": "Ứng viên cần thể hiện khả năng viết script tự động hóa bằng Bash hoặc Python cùng với hiểu biết cơ bản về kiến trúc mạng (DNS, HTTP/HTTPS).",
+                  "weight": 0.1613,
+                  "must_have": true
+                },
+                {
+                  "name": "Thành thạo Kubernetes hoặc Helm",
+                  "description": "Ứng viên được ưu tiên nếu có kinh nghiệm với Kubernetes, Helm hoặc Argo CD.",
+                  "weight": 0.0645,
+                  "must_have": false
+                },
+                {
+                  "name": "Infrastructure as Code (IaC)",
+                  "description": "Kinh nghiệm sử dụng Terraform hoặc Ansible để quản lý cấu hình hạ tầng.",
+                  "weight": 0.0323,
+                  "must_have": false
+                }
+              ]
+            },
+            "frontend-developer-junior": {
+              "criteria": 8,
+              "requirements": 14,
+              "covered": 12,
+              "must_requirements": 8,
+              "must_covered": 8,
+              "missed": [
+                "ui-library",
+                "dashboard"
+              ],
+              "missed_must": [],
+              "unsupported_criteria": [],
+              "added_terms": {
+                "Kinh nghiệm React (Minimum 1 year)": [
+                  "minimum"
+                ],
+                "Hiểu biết về Accessbility và Responsive Design": [
+                  "accessbility"
+                ]
+              },
+              "wrong_must_have": [
+                "git-pr"
+              ],
+              "core_weight_share": 0.783,
+              "rubric": [
+                {
+                  "name": "Kinh nghiệm React (Minimum 1 year)",
+                  "description": "Ứng viên phải có ít nhất 1 năm kinh nghiệm thực tế với React thông qua công việc, thực tập hoặc các dự án cá nhân đã chạy được sản phẩm.",
+                  "weight": 0.2174,
+                  "must_have": true
+                },
+                {
+                  "name": "Kiến thức JavaScript, TypeScript và Next.js",
+                  "description": "CV cần thể hiện trình độ với JavaScript (ES6+), TypeScript, HTML, CSS và đã sử dụng Next.js hoặc các framework React tương tự khác.",
+                  "weight": 0.2174,
+                  "must_have": true
+                },
+                {
+                  "name": "Quản lý trạng thái và tương tác API",
+                  "description": "Ứng viên phải có kinh nghiệm quản lý trạng thái (sử dụng TanStack Query, Redux Toolkit, Zustand...) và kết nối REST API cùng hiểu rõ mô hình client-server.",
+                  "weight": 0.2174,
+                  "must_have": true
+                },
+                {
+                  "name": "Quy trình làm việc với Git",
+                  "description": "Ứng viên cần chứng minh được khả năng sử dụng Git và quy trình pull request trong môi trường phát triển nhóm.",
+                  "weight": 0.1304,
+                  "must_have": false
+                },
+                {
+                  "name": "Viết test frontend",
+                  "description": "Ứng viên có điểm cộng nếu đã viết các bài test cho ứng dụng frontend sử dụng Vitest, Jest, Testing Library hoặc Playwright.",
+                  "weight": 0.0435,
+                  "must_have": false
+                },
+                {
+                  "name": "Hiểu biết về Accessbility và Responsive Design",
+                  "description": "CV nên đề cập đến kiến thức về nguyên tắc accessibility (a11y) và kỹ năng thiết kế responsive cho giao diện web.",
+                  "weight": 0.0435,
+                  "must_have": false
+                },
+                {
+                  "name": "Tối ưu hiệu năng (Core Web Vitals)",
+                  "description": "Ứng viên được tính điểm nếu có kinh nghiệm tối ưu tốc độ tải trang và kích thước bundle liên quan đến Core Web Vitals.",
+                  "weight": 0.0435,
+                  "must_have": false
+                },
+                {
+                  "name": "Tiếng Anh giao tiếp",
+                  "description": "Ứng viên cần chứng minh khả năng giao tiếp bằng tiếng Anh từ mức B1 trở lên (thông qua chứng chỉ hoặc mô tả công việc quốc tế).",
+                  "weight": 0.087,
+                  "must_have": false
+                }
+              ]
+            }
+          }
+        },
+        {
+          "summary": {
+            "coverage": 0.838,
+            "must_coverage": 0.974,
+            "unsupported_rate": 0.0,
+            "must_have_accuracy": 0.895,
+            "core_weight_share": 0.812
+          },
+          "per_jd": {
+            "ai-engineer-intern": {
+              "criteria": 8,
+              "requirements": 14,
+              "covered": 13,
+              "must_requirements": 8,
+              "must_covered": 8,
+              "missed": [
+                "community"
+              ],
+              "missed_must": [],
+              "unsupported_criteria": [],
+              "added_terms": {},
+              "wrong_must_have": [
+                "git",
+                "linux",
+                "english"
+              ],
+              "core_weight_share": 0.839,
+              "rubric": [
+                {
+                  "name": "Phù hợp trình độ học vấn",
+                  "description": "Ứng viên là sinh viên năm 3, năm 4, hoặc đã tốt nghiệp từ các ngành CNTT, Khoa học máy tính, Khoa học dữ liệu hoặc ngành liên quan.",
+                  "weight": 0.1613,
+                  "must_have": true
+                },
+                {
+                  "name": "Thành thạo Python và xử lý dữ liệu",
+                  "description": "CV thể hiện khả năng vững vàng trong Python để xử lý dữ liệu, làm việc với JSON và gọi API (ví dụ qua các dự án hoặc mô tả kỹ năng).",
+                  "weight": 0.1613,
+                  "must_have": true
+                },
+                {
+                  "name": "Hiểu biết nền tảng LLM và kiến thức RAG",
+                  "description": "Ứng viên chứng tỏ sự hiểu biết về khái niệm LLM cơ bản như token, context window, embedding, vector similarity và nguyên lý hoạt động của RAG.",
+                  "weight": 0.1613,
+                  "must_have": true
+                },
+                {
+                  "name": "Kinh nghiệm dự án AI/ML hoặc LLM",
+                  "description": "Tồn tại ít nhất một dự án AI/ML hoặc LLM được công khai trên GitHub hoặc có demo thực tế.",
+                  "weight": 0.1613,
+                  "must_have": true
+                },
+                {
+                  "name": "Kỹ năng làm việc với Git và Linux",
+                  "description": "Ứng viên thể hiện khả năng sử dụng Git và thao tác cơ bản trên hệ điều hành Linux (thông qua CV hoặc liên kết GitHub).",
+                  "weight": 0.0968,
+                  "must_have": false
+                },
+                {
+                  "name": "Kỹ năng ngôn ngữ Anh (tài liệu kỹ thuật)",
+                  "description": "Ứng viên có bằng chứng về khả năng đọc hiểu tài liệu kỹ thuật tiếng Anh.",
+                  "weight": 0.0968,
+                  "must_have": false
+                },
+                {
+                  "name": "Kinh nghiệm sử dụng Framework Agent và Vector Database",
+                  "description": "Ứng viên đã từng sử dụng các công cụ như LangChain hoặc LangGraph cho AI Agents, đồng thời có kinh nghiệm với vector database (pgvector, Qdrant, FAISS, Milvus).",
+                  "weight": 0.0968,
+                  "must_have": false
+                },
+                {
+                  "name": "Năng lực triển khai và đánh giá mô hình",
+                  "description": "CV đề cập đến kiến thức về FastAPI, Docker cho việc đóng gói API, hoặc kinh nghiệm trong việc đánh giá mô hình bằng metric, bộ test có nhãn.",
+                  "weight": 0.0645,
+                  "must_have": false
+                }
+              ]
+            },
+            "backend-developer-junior": {
+              "criteria": 8,
+              "requirements": 16,
+              "covered": 12,
+              "must_requirements": 9,
+              "must_covered": 8,
+              "missed": [
+                "async",
+                "orm",
+                "docker",
+                "ci-cd"
+              ],
+              "missed_must": [
+                "async"
+              ],
+              "unsupported_criteria": [],
+              "added_terms": {},
+              "wrong_must_have": [
+                "git-pr",
+                "web-framework"
+              ],
+              "core_weight_share": 0.822,
+              "rubric": [
+                {
+                  "name": "Kinh nghiệm Backend với Python (1-2 năm)",
+                  "description": "Ứng viên phải có ít nhất 1 đến 2 năm kinh nghiệm làm việc trong vai trò Backend Developer bằng ngôn ngữ Python, bao gồm cả thực tập, freelance hoặc dự án cá nhân có mã nguồn.",
+                  "weight": 0.1786,
+                  "must_have": true
+                },
+                {
+                  "name": "Xây dựng và bảo trì REST API với FastAPI",
+                  "description": "Ứng viên phải có kinh nghiệm xây dựng REST API sử dụng framework FastAPI (hoặc Django/Flask) và tuân thủ các đặc tả OpenAPI, bao gồm cả việc gọi API bên ngoài.",
+                  "weight": 0.1786,
+                  "must_have": true
+                },
+                {
+                  "name": "Viết truy vấn SQL và quản lý cơ sở dữ liệu",
+                  "description": "Ứng viên cần thể hiện khả năng viết truy vấn SQL phức tạp (JOIN), tối ưu chỉ mục (index), giao dịch (transaction) và đã thực tế làm việc với một hệ quản trị cơ sở dữ liệu quan hệ như PostgreSQL.",
+                  "weight": 0.1786,
+                  "must_have": true
+                },
+                {
+                  "name": "Kiểm thử tự động bằng pytest",
+                  "description": "Ứng viên phải có kinh nghiệm viết code test unit và integration sử dụng pytest (hoặc công cụ tương đương) để đảm bảo chất lượng mã nguồn.",
+                  "weight": 0.1786,
+                  "must_have": true
+                },
+                {
+                  "name": "Kỹ năng làm việc với Git và quy trình Pull Request",
+                  "description": "Ứng viên cần thể hiện sự thành thạo trong việc sử dụng Git, đặc biệt là quy trình tạo nhánh, commit và submit pull request một cách chuẩn mực.",
+                  "weight": 0.1071,
+                  "must_have": false
+                },
+                {
+                  "name": "Xử lý lỗi, logging và giám sát hệ thống (Sentry)",
+                  "description": "Ứng viên có kinh nghiệm thêm vào cơ chế logging, xử lý lỗi (error handling) và tích hợp công cụ theo dõi lỗi như Sentry vào ứng dụng.",
+                  "weight": 0.0714,
+                  "must_have": false
+                },
+                {
+                  "name": "Kiến trúc vi ba với hàng đợi tác vụ (Celery/Redis)",
+                  "description": "Ứng viên ưu tiên khi đã từng sử dụng các công nghệ để xây dựng kiến trúc phân tán như Redis làm bộ nhớ đệm hoặc Celery/ARQ/RQ để quản lý hàng đợi tác vụ.",
+                  "weight": 0.0714,
+                  "must_have": false
+                },
+                {
+                  "name": "Xác thực API và tích hợp LLM",
+                  "description": "Ứng viên có kinh nghiệm về xác thực JWT, OAuth2, cơ chế rate limiting hoặc đã từng tích hợp thành công API của các mô hình ngôn ngữ lớn như OpenAI/Anthropic vào dự án.",
+                  "weight": 0.0357,
+                  "must_have": false
+                }
+              ]
+            },
+            "data-analyst": {
+              "criteria": 8,
+              "requirements": 11,
+              "covered": 8,
+              "must_requirements": 6,
+              "must_covered": 6,
+              "missed": [
+                "dax",
+                "domain",
+                "degree"
+              ],
+              "missed_must": [],
+              "unsupported_criteria": [],
+              "added_terms": {
+                "Kỹ năng xử lý dữ liệu Excel/Sheets": [
+                  "table",
+                  "vlookup",
+                  "xlookup"
+                ]
+              },
+              "wrong_must_have": [
+                "presenting"
+              ],
+              "core_weight_share": 0.875,
+              "rubric": [
+                {
+                  "name": "Kinh nghiệm phân tích dữ liệu",
+                  "description": "Cá nhân có từ 6 đến 12 tháng kinh nghiệm làm Data Analyst, hoặc là sinh viên mới tốt nghiệp đã hoàn thành dự án/thực tập liên quan.",
+                  "weight": 0.1562,
+                  "must_have": true
+                },
+                {
+                  "name": "Kỹ năng SQL nâng cao",
+                  "description": "CV thể hiện khả năng sử dụng SQL vững chắc bao gồm các câu lệnh JOIN, GROUP BY, hàm window function và CTE.",
+                  "weight": 0.1562,
+                  "must_have": true
+                },
+                {
+                  "name": "Thành thạo công cụ BI",
+                  "description": "Cá nhân đã có kinh nghiệm xây dựng và duy trì dashboard trên ít nhất một nền tảng: Power BI, Tableau hoặc Looker Studio.",
+                  "weight": 0.1562,
+                  "must_have": true
+                },
+                {
+                  "name": "Kỹ năng xử lý dữ liệu Excel/Sheets",
+                  "description": "Nắm vững các tính năng nâng cao trong Excel hoặc Google Sheets như Pivot Table, hàm LOOKUP (VLOOKUP/XLOOKUP).",
+                  "weight": 0.1562,
+                  "must_have": true
+                },
+                {
+                  "name": "Kiến thức thống kê cơ bản",
+                  "description": "Có hiểu biết về các khái niệm thống kê: trung bình, phân phối xác suất, tương quan và thiết kế/hoàn thành ít nhất một thử nghiệm A/B.",
+                  "weight": 0.1562,
+                  "must_have": true
+                },
+                {
+                  "name": "Khả năng trình bày insight",
+                  "description": "Thể hiện qua mô tả dự án hoặc portfolio khả năng trình bày kết quả dữ liệu dễ hiểu cho người không chuyên kỹ thuật.",
+                  "weight": 0.0938,
+                  "must_have": false
+                },
+                {
+                  "name": "Kỹ năng Python (pandas)",
+                  "description": "Kinh nghiệm sử dụng Python với thư viện pandas để thực hiện các nhiệm vụ phân tích dữ liệu.",
+                  "weight": 0.0625,
+                  "must_have": false
+                },
+                {
+                  "name": "Kiến thức về Data Warehouse và Star Schema",
+                  "description": "Có hiểu biết về kiến trúc data warehouse và khả năng thiết kế/mô hình hóa theo dạng star schema hoặc tương tự.",
+                  "weight": 0.0625,
+                  "must_have": false
+                }
+              ]
+            },
+            "devops-engineer-junior": {
+              "criteria": 8,
+              "requirements": 13,
+              "covered": 10,
+              "must_requirements": 7,
+              "must_covered": 7,
+              "missed": [
+                "reverse-proxy",
+                "security",
+                "certificate"
+              ],
+              "missed_must": [],
+              "unsupported_criteria": [],
+              "added_terms": {},
+              "wrong_must_have": [],
+              "core_weight_share": 0.758,
+              "rubric": [
+                {
+                  "name": "Kinh nghiệm DevOps/Linux cơ bản",
+                  "description": "Có bằng chứng về kinh nghiệm từ 1-2 năm trong lĩnh vực DevOps, quản trị hệ thống hoặc vận hành hạ tầng (bao gồm cả thực tập sinh). Chứng minh được kỹ năng sử dụng Linux và dòng lệnh ở mức khá.",
+                  "weight": 0.1515,
+                  "must_have": true
+                },
+                {
+                  "name": "Kiến thức Docker thiết thực",
+                  "description": "Đã có kinh nghiệm sử dụng Docker trong các dự án thực tế, bao gồm việc xây dựng Docker image và hỗ trợ quy trình triển khai (deploy) trên môi trường dev, staging hoặc production.",
+                  "weight": 0.1515,
+                  "must_have": true
+                },
+                {
+                  "name": "Sử dụng công cụ CI/CD",
+                  "description": "Có kinh nghiệm làm việc với ít nhất một công cụ CI/CD như GitHub Actions, GitLab CI hoặc Jenkins để duy trì và cải thiện quy trình tự động hóa.",
+                  "weight": 0.1515,
+                  "must_have": true
+                },
+                {
+                  "name": "Kinh nghiệm nền tảng đám mây",
+                  "description": "Có kiến thức và kinh nghiệm cơ bản về sử dụng các nền tảng đám mây chính như AWS, GCP hoặc Azure cho các tác vụ hạ tầng.",
+                  "weight": 0.1515,
+                  "must_have": true
+                },
+                {
+                  "name": "Kỹ năng lập tự động hóa",
+                  "description": "Đã viết được script tự động hóa bằng ngôn ngữ Bash hoặc Python và hiểu biết cơ bản về mạng (DNS, HTTP/HTTPS).",
+                  "weight": 0.1515,
+                  "must_have": true
+                },
+                {
+                  "name": "Kinh nghiệm Kubernetes/Helm",
+                  "description": "Có kinh nghiệm sử dụng công cụ container orchestration như Kubernetes, Helm hoặc Argo CD.",
+                  "weight": 0.0909,
+                  "must_have": false
+                },
+                {
+                  "name": "Infrastructure as Code",
+                  "description": "Đã áp dụng các công cụ Infrastructure as Code như Terraform hoặc Ansible để quản lý và dựng hạ tầng.",
+                  "weight": 0.0909,
+                  "must_have": false
+                },
+                {
+                  "name": "Hệ thống giám sát và ghi log",
+                  "description": "Có kinh nghiệm làm việc với các giải pháp monitoring và logging như Prometheus, Grafana hoặc ELK stack.",
+                  "weight": 0.0606,
+                  "must_have": false
+                }
+              ]
+            },
+            "frontend-developer-junior": {
+              "criteria": 8,
+              "requirements": 14,
+              "covered": 14,
+              "must_requirements": 8,
+              "must_covered": 8,
+              "missed": [],
+              "missed_must": [],
+              "unsupported_criteria": [],
+              "added_terms": {
+                "Kinh nghiệm với React và Next.js": [
+                  "full-time"
+                ]
+              },
+              "wrong_must_have": [],
+              "core_weight_share": 0.767,
+              "rubric": [
+                {
+                  "name": "Kinh nghiệm với React và Next.js",
+                  "description": "Ứng viên phải có ít nhất 1 năm kinh nghiệm làm việc thực tế (full-time, thực tập hoặc dự án sản phẩm chạy được) sử dụng React và Next.js (bao gồm App Router).",
+                  "weight": 0.1667,
+                  "must_have": true
+                },
+                {
+                  "name": "Kiến thức JavaScript, TypeScript và HTML/CSS",
+                  "description": "Ứng viên phải làm rõ được các kỹ năng về JavaScript (ES6+), TypeScript, HTML và CSS trong phần kinh nghiệm hoặc dự án.",
+                  "weight": 0.1667,
+                  "must_have": true
+                },
+                {
+                  "name": "Quản lý trạng thái client và tương tác API",
+                  "description": "Ứng viên phải chứng minh được khả năng kết nối REST API, quản lý trạng thái (sử dụng TanStack Query, Redux Toolkit, Zustand hoặc fetch dữ liệu) và cache phía client.",
+                  "weight": 0.1667,
+                  "must_have": true
+                },
+                {
+                  "name": "Quy trình làm việc Git và Code Review",
+                  "description": "CV cần đề cập đến kinh nghiệm sử dụng Git, thực hiện pull request và tham gia quy trình review code của đồng đội.",
+                  "weight": 0.1667,
+                  "must_have": true
+                },
+                {
+                  "name": "Viết test frontend",
+                  "description": "Ứng viên ưu tiên có kinh nghiệm viết test cho thành phần React sử dụng các thư viện như Vitest, Jest, Testing Library hoặc Playwright.",
+                  "weight": 0.1,
+                  "must_have": false
+                },
+                {
+                  "name": "Tối ưu hiệu năng và thiết kế thích ứng",
+                  "description": "Ứng viên thể hiện hiểu biết về tối ưu tốc độ tải trang (Core Web Vitals), kích thước bundle, accessibility (a11y) và responsive design.",
+                  "weight": 0.1,
+                  "must_have": false
+                },
+                {
+                  "name": "Sử dụng thư viện UI và trực quan hóa dữ liệu",
+                  "description": "Ứng viên có kinh nghiệm với Tailwind CSS, shadcn/ui, Material UI hoặc đã xây dựng dashboard/trực quan hóa dữ liệu bằng Recharts, D3.",
+                  "weight": 0.0667,
+                  "must_have": false
+                },
+                {
+                  "name": "Tiếng Anh giao tiếp",
+                  "description": "Ứng viên chứng minh khả năng giao tiếp tiếng Anh đạt mức B1 trở lên (qua trình độ học tập, chứng chỉ hoặc dự án quốc tế).",
+                  "weight": 0.0667,
+                  "must_have": false
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "fresh_failed": 0
+    },
+    "e1": {
+      "labels": 2,
+      "needed": 10
+    },
+    "e8": {
+      "ordering": {
+        "pairs_all": 0.967,
+        "pairs_high_low": 1.0,
+        "pairs_high_mid": 1.0,
+        "pairs_mid_low": 0.9,
+        "pairs": 60,
+        "ndcg_at_3": 1.0
+      },
+      "score_counts": {
+        "0": 115,
+        "1": 25,
+        "2": 23,
+        "3": 22,
+        "4": 23,
+        "5": 1
+      },
+      "named_criteria": 65,
+      "missed_rate": 0.108,
+      "missed": [
+        {
+          "cv": "cv-be-01",
+          "criterion": "Container và CI/CD Pipeline",
+          "skills": [
+            "github"
+          ]
+        },
+        {
+          "cv": "cv-be-04",
+          "criterion": "Xây dựng và Tích hợp REST API",
+          "skills": [
+            "python"
+          ]
+        },
+        {
+          "cv": "cv-be-05",
+          "criterion": "Container và CI/CD Pipeline",
+          "skills": [
+            "github"
+          ]
+        },
+        {
+          "cv": "cv-fe-01",
+          "criterion": "Sử dụng Next.js và TypeScript",
+          "skills": [
+            "react",
+            "typescript"
+          ]
+        },
+        {
+          "cv": "cv-fe-01",
+          "criterion": "Quy trình làm việc với Git",
+          "skills": [
+            "git"
+          ]
+        },
+        {
+          "cv": "cv-fe-01",
+          "criterion": "Sử dụng thư viện UI/Styling",
+          "skills": [
+            "css"
+          ]
+        },
+        {
+          "cv": "cv-fe-04",
+          "criterion": "Sử dụng Next.js và TypeScript",
+          "skills": [
+            "next.js",
+            "react",
+            "typescript"
+          ]
+        }
+      ],
+      "counterfactual": {
+        "right": 8,
+        "flat": 1,
+        "reversed": 0,
+        "testable": 9,
+        "others_moved": 0.448,
+        "cases": [
+          {
+            "cv": "cv-ai-01",
+            "requirement": "docker",
+            "change": "add",
+            "criterion": "FastAPI & Docker",
+            "before": 0,
+            "after": 3,
+            "result": "right",
+            "others_moved": 0.333
+          },
+          {
+            "cv": "cv-ai-04",
+            "requirement": "docker",
+            "change": "remove",
+            "criterion": "FastAPI & Docker",
+            "before": 4,
+            "after": 1,
+            "result": "right",
+            "others_moved": 0.833
+          },
+          {
+            "cv": "cv-be-04",
+            "requirement": "tests",
+            "change": "add",
+            "criterion": "Viết Test Tự Động (pytest)",
+            "before": 0,
+            "after": 4,
+            "result": "right",
+            "others_moved": 0.571
+          },
+          {
+            "cv": "cv-be-05",
+            "requirement": "tests",
+            "change": "remove",
+            "criterion": "Viết Test Tự Động (pytest)",
+            "before": 1,
+            "after": 0,
+            "result": "right",
+            "others_moved": 0.571
+          },
+          {
+            "cv": "cv-da-02",
+            "requirement": "python-r",
+            "change": "add",
+            "criterion": "Kỹ năng lập trình Python/R",
+            "before": null,
+            "after": 3,
+            "result": "untestable",
+            "others_moved": 0.6
+          },
+          {
+            "cv": "cv-da-03",
+            "requirement": "python-r",
+            "change": "remove",
+            "criterion": "Kỹ năng lập trình Python/R",
+            "before": 3,
+            "after": 3,
+            "result": "flat",
+            "others_moved": 0.4
+          },
+          {
+            "cv": "cv-fe-04",
+            "requirement": "ui-library",
+            "change": "add",
+            "criterion": "Sử dụng thư viện UI/Styling",
+            "before": 2,
+            "after": 4,
+            "result": "right",
+            "others_moved": 0.0
+          },
+          {
+            "cv": "cv-fe-01",
+            "requirement": "react",
+            "change": "remove",
+            "criterion": "Kinh nghiệm sử dụng React",
+            "before": 2,
+            "after": 0,
+            "result": "right",
+            "others_moved": 0.6
+          },
+          {
+            "cv": "cv-ops-06",
+            "requirement": "docker",
+            "change": "add",
+            "criterion": "Quản lý container Docker",
+            "before": 0,
+            "after": 3,
+            "result": "right",
+            "others_moved": 0.429
+          },
+          {
+            "cv": "cv-ops-06",
+            "requirement": "cloud",
+            "change": "remove",
+            "criterion": "Nền tảng đám mây AWS/GCP/Azure",
+            "before": 2,
+            "after": 0,
+            "result": "right",
+            "others_moved": 0.143
+          }
+        ]
+      }
+    },
+    "e5": {
+      "cvs": 30,
+      "json_valid_rate": 1.0,
+      "latency_p50_s": 60.659,
+      "latency_p95_s": 91.312,
+      "cost_usd_per_cv": 0.0,
+      "mean_total": 1.162,
+      "spearman_vs_human": null,
+      "weak_evidence_rate": 0.0,
+      "errors": []
+    }
+  },
+  "notes": [],
+  "runs": {
+    "cv-ai-01": {
+      "total": 1.5,
+      "recommendation": "reject",
+      "scores": {
+        "Kỹ năng Python cơ bản": 3,
+        "Kiến thức nền tảng LLM & RAG": 1,
+        "Dự án AI/ML công khai": 2,
+        "Quản lý phiên bản & Hệ thống Linux": 2,
+        "Đánh giá mô hình & Prompt Engineering": 1,
+        "Khung làm việc Agent & Vector Database": 0,
+        "FastAPI & Docker": 0
+      }
+    },
+    "cv-ai-02": {
+      "total": 3.769,
+      "recommendation": "shortlist",
+      "scores": {
+        "Kỹ năng Python cơ bản": 4,
+        "Kiến thức nền tảng LLM & RAG": 4,
+        "Dự án AI/ML công khai": 4,
+        "Quản lý phiên bản & Hệ thống Linux": 2,
+        "Đánh giá mô hình & Prompt Engineering": 4,
+        "Khung làm việc Agent & Vector Database": 4,
+        "FastAPI & Docker": 4
+      }
+    },
+    "cv-ai-03": {
+      "total": 0.0,
+      "recommendation": "reject",
+      "scores": {
+        "Kỹ năng Python cơ bản": 0,
+        "Kiến thức nền tảng LLM & RAG": 0,
+        "Dự án AI/ML công khai": 0,
+        "Quản lý phiên bản & Hệ thống Linux": 0,
+        "Đánh giá mô hình & Prompt Engineering": 0,
+        "Khung làm việc Agent & Vector Database": 0,
+        "FastAPI & Docker": 0
+      }
+    },
+    "cv-ai-04": {
+      "total": 1.923,
+      "recommendation": "reject",
+      "scores": {
+        "Kỹ năng Python cơ bản": 2,
+        "Kiến thức nền tảng LLM & RAG": 1,
+        "Dự án AI/ML công khai": 2,
+        "Quản lý phiên bản & Hệ thống Linux": 3,
+        "Đánh giá mô hình & Prompt Engineering": 0,
+        "Khung làm việc Agent & Vector Database": 2,
+        "FastAPI & Docker": 4
+      }
+    },
+    "cv-ai-05": {
+      "total": 0.0,
+      "recommendation": "reject",
+      "scores": {
+        "Kỹ năng Python cơ bản": 0,
+        "Kiến thức nền tảng LLM & RAG": 0,
+        "Dự án AI/ML công khai": 0,
+        "Quản lý phiên bản & Hệ thống Linux": 0,
+        "Đánh giá mô hình & Prompt Engineering": 0,
+        "Khung làm việc Agent & Vector Database": 0,
+        "FastAPI & Docker": 0
+      }
+    },
+    "cv-ai-06": {
+      "total": 2.885,
+      "recommendation": "review",
+      "scores": {
+        "Kỹ năng Python cơ bản": 3,
+        "Kiến thức nền tảng LLM & RAG": 3,
+        "Dự án AI/ML công khai": 3,
+        "Quản lý phiên bản & Hệ thống Linux": 1,
+        "Đánh giá mô hình & Prompt Engineering": 4,
+        "Khung làm việc Agent & Vector Database": 3,
+        "FastAPI & Docker": 3
+      }
+    },
+    "cv-be-01": {
+      "total": 1.182,
+      "recommendation": "reject",
+      "scores": {
+        "Nắm vững Python và Async/await": 1,
+        "Xây dựng và Tích hợp REST API": 2,
+        "Kỹ năng Cơ sở dữ liệu Quan hệ (SQL)": 1,
+        "Viết Test Tự Động (pytest)": 1,
+        "Quy trình Git và Pull Request": 1,
+        "Kinh nghiệm Framework Backend": 3,
+        "Container và CI/CD Pipeline": 0,
+        "Tối ưu Hiệu năng và Xác thực": 0
+      }
+    },
+    "cv-be-02": {
+      "total": 0.152,
+      "recommendation": "reject",
+      "scores": {
+        "Nắm vững Python và Async/await": 0,
+        "Xây dựng và Tích hợp REST API": 0,
+        "Kỹ năng Cơ sở dữ liệu Quan hệ (SQL)": 1,
+        "Viết Test Tự Động (pytest)": 0,
+        "Quy trình Git và Pull Request": 0,
+        "Kinh nghiệm Framework Backend": 0,
+        "Container và CI/CD Pipeline": 0,
+        "Tối ưu Hiệu năng và Xác thực": 0
+      }
+    },
+    "cv-be-03": {
+      "total": 0.0,
+      "recommendation": "reject",
+      "scores": {
+        "Nắm vững Python và Async/await": 0,
+        "Xây dựng và Tích hợp REST API": 0,
+        "Kỹ năng Cơ sở dữ liệu Quan hệ (SQL)": 0,
+        "Viết Test Tự Động (pytest)": 0,
+        "Quy trình Git và Pull Request": 0,
+        "Kinh nghiệm Framework Backend": 0,
+        "Container và CI/CD Pipeline": 0,
+        "Tối ưu Hiệu năng và Xác thực": 0
+      }
+    },
+    "cv-be-04": {
+      "total": 0.636,
+      "recommendation": "reject",
+      "scores": {
+        "Nắm vững Python và Async/await": 2,
+        "Xây dựng và Tích hợp REST API": 0,
+        "Kỹ năng Cơ sở dữ liệu Quan hệ (SQL)": 1,
+        "Viết Test Tự Động (pytest)": 0,
+        "Quy trình Git và Pull Request": 0,
+        "Kinh nghiệm Framework Backend": 2,
+        "Container và CI/CD Pipeline": 0,
+        "Tối ưu Hiệu năng và Xác thực": 0
+      }
+    },
+    "cv-be-05": {
+      "total": 1.485,
+      "recommendation": "reject",
+      "scores": {
+        "Nắm vững Python và Async/await": 1,
+        "Xây dựng và Tích hợp REST API": 2,
+        "Kỹ năng Cơ sở dữ liệu Quan hệ (SQL)": 2,
+        "Viết Test Tự Động (pytest)": 1,
+        "Quy trình Git và Pull Request": 2,
+        "Kinh nghiệm Framework Backend": 3,
+        "Container và CI/CD Pipeline": 0,
+        "Tối ưu Hiệu năng và Xác thực": 0
+      }
+    },
+    "cv-be-06": {
+      "total": 0.152,
+      "recommendation": "reject",
+      "scores": {
+        "Nắm vững Python và Async/await": 0,
+        "Xây dựng và Tích hợp REST API": 0,
+        "Kỹ năng Cơ sở dữ liệu Quan hệ (SQL)": 1,
+        "Viết Test Tự Động (pytest)": 0,
+        "Quy trình Git và Pull Request": 0,
+        "Kinh nghiệm Framework Backend": 0,
+        "Container và CI/CD Pipeline": 0,
+        "Tối ưu Hiệu năng và Xác thực": 0
+      }
+    },
+    "cv-da-01": {
+      "total": 0.417,
+      "recommendation": "reject",
+      "scores": {
+        "Kiến thức SQL tiên tiến": 0,
+        "Thành thạo công cụ BI": 0,
+        "Excel nâng cao & Thống kê": 0,
+        "Kinh nghiệm liên quan đến Dữ liệu": 2,
+        "Kỹ năng lập trình Python/R": 0,
+        "Kiến thức kiến trúc & Nghiệp vụ": 0
+      }
+    },
+    "cv-da-02": {
+      "total": 1.542,
+      "recommendation": "review",
+      "scores": {
+        "Kiến thức SQL tiên tiến": 1,
+        "Thành thạo công cụ BI": 1,
+        "Excel nâng cao & Thống kê": 2,
+        "Kinh nghiệm liên quan đến Dữ liệu": 3,
+        "Kỹ năng lập trình Python/R": null,
+        "Kiến thức kiến trúc & Nghiệp vụ": 1
+      }
+    },
+    "cv-da-03": {
+      "total": 1.167,
+      "recommendation": "reject",
+      "scores": {
+        "Kiến thức SQL tiên tiến": 1,
+        "Thành thạo công cụ BI": 0,
+        "Excel nâng cao & Thống kê": 0,
+        "Kinh nghiệm liên quan đến Dữ liệu": 3,
+        "Kỹ năng lập trình Python/R": 3,
+        "Kiến thức kiến trúc & Nghiệp vụ": 1
+      }
+    },
+    "cv-da-04": {
+      "total": 2.167,
+      "recommendation": "review",
+      "scores": {
+        "Kiến thức SQL tiên tiến": 3,
+        "Thành thạo công cụ BI": 3,
+        "Excel nâng cao & Thống kê": 1,
+        "Kinh nghiệm liên quan đến Dữ liệu": 3,
+        "Kỹ năng lập trình Python/R": null,
+        "Kiến thức kiến trúc & Nghiệp vụ": 1
+      }
+    },
+    "cv-da-05": {
+      "total": 3.042,
+      "recommendation": "review",
+      "scores": {
+        "Kiến thức SQL tiên tiến": 4,
+        "Thành thạo công cụ BI": 5,
+        "Excel nâng cao & Thống kê": null,
+        "Kinh nghiệm liên quan đến Dữ liệu": 4,
+        "Kỹ năng lập trình Python/R": null,
+        "Kiến thức kiến trúc & Nghiệp vụ": 4
+      }
+    },
+    "cv-da-06": {
+      "total": 0.0,
+      "recommendation": "reject",
+      "scores": {
+        "Kiến thức SQL tiên tiến": 0,
+        "Thành thạo công cụ BI": 0,
+        "Excel nâng cao & Thống kê": 0,
+        "Kinh nghiệm liên quan đến Dữ liệu": 0,
+        "Kỹ năng lập trình Python/R": 0,
+        "Kiến thức kiến trúc & Nghiệp vụ": 0
+      }
+    },
+    "cv-fe-01": {
+      "total": 0.8,
+      "recommendation": "reject",
+      "scores": {
+        "Kinh nghiệm sử dụng React": 2,
+        "Sử dụng Next.js và TypeScript": 0,
+        "Tích hợp API và Quản lý trạng thái": 2,
+        "Quy trình làm việc với Git": 0,
+        "Sử dụng thư viện UI/Styling": 0,
+        "Viết test và Tối ưu hiệu năng": 0,
+        "Kỹ năng Tiếng Anh giao tiếp": 0
+      }
+    },
+    "cv-fe-02": {
+      "total": 2.76,
+      "recommendation": "review",
+      "scores": {
+        "Kinh nghiệm sử dụng React": 4,
+        "Sử dụng Next.js và TypeScript": 3,
+        "Tích hợp API và Quản lý trạng thái": 4,
+        "Quy trình làm việc với Git": null,
+        "Sử dụng thư viện UI/Styling": 3,
+        "Viết test và Tối ưu hiệu năng": 4,
+        "Kỹ năng Tiếng Anh giao tiếp": 2
+      }
+    },
+    "cv-fe-03": {
+      "total": 0.08,
+      "recommendation": "reject",
+      "scores": {
+        "Kinh nghiệm sử dụng React": 0,
+        "Sử dụng Next.js và TypeScript": 0,
+        "Tích hợp API và Quản lý trạng thái": 0,
+        "Quy trình làm việc với Git": 0,
+        "Sử dụng thư viện UI/Styling": 0,
+        "Viết test và Tối ưu hiệu năng": 0,
+        "Kỹ năng Tiếng Anh giao tiếp": 1
+      }
+    },
+    "cv-fe-04": {
+      "total": 1.08,
+      "recommendation": "review",
+      "scores": {
+        "Kinh nghiệm sử dụng React": 2,
+        "Sử dụng Next.js và TypeScript": 0,
+        "Tích hợp API và Quản lý trạng thái": 1,
+        "Quy trình làm việc với Git": null,
+        "Sử dụng thư viện UI/Styling": 2,
+        "Viết test và Tối ưu hiệu năng": 0,
+        "Kỹ năng Tiếng Anh giao tiếp": 4
+      }
+    },
+    "cv-fe-05": {
+      "total": 0.08,
+      "recommendation": "reject",
+      "scores": {
+        "Kinh nghiệm sử dụng React": 0,
+        "Sử dụng Next.js và TypeScript": 0,
+        "Tích hợp API và Quản lý trạng thái": 0,
+        "Quy trình làm việc với Git": 0,
+        "Sử dụng thư viện UI/Styling": 0,
+        "Viết test và Tối ưu hiệu năng": 0,
+        "Kỹ năng Tiếng Anh giao tiếp": 1
+      }
+    },
+    "cv-fe-06": {
+      "total": 3.8,
+      "recommendation": "shortlist",
+      "scores": {
+        "Kinh nghiệm sử dụng React": 4,
+        "Sử dụng Next.js và TypeScript": 4,
+        "Tích hợp API và Quản lý trạng thái": 4,
+        "Quy trình làm việc với Git": 3,
+        "Sử dụng thư viện UI/Styling": 4,
+        "Viết test và Tối ưu hiệu năng": 4,
+        "Kỹ năng Tiếng Anh giao tiếp": 4
+      }
+    },
+    "cv-ops-01": {
+      "total": 0.0,
+      "recommendation": "reject",
+      "scores": {
+        "Kinh nghiệm làm việc phù hợp": 0,
+        "Kỹ năng sử dụng Linux và dòng lệnh": 0,
+        "Quản lý container Docker": 0,
+        "Công cụ CI/CD": 0,
+        "Nền tảng đám mây AWS/GCP/Azure": 0,
+        "Viết script và kiến thức mạng": 0,
+        "Kubernetes và công cụ liên quan": 0,
+        "Infrastructure as Code (IaC)": 0
+      }
+    },
+    "cv-ops-02": {
+      "total": 0.147,
+      "recommendation": "reject",
+      "scores": {
+        "Kinh nghiệm làm việc phù hợp": 0,
+        "Kỹ năng sử dụng Linux và dòng lệnh": 1,
+        "Quản lý container Docker": 0,
+        "Công cụ CI/CD": 0,
+        "Nền tảng đám mây AWS/GCP/Azure": 0,
+        "Viết script và kiến thức mạng": 0,
+        "Kubernetes và công cụ liên quan": 0,
+        "Infrastructure as Code (IaC)": 0
+      }
+    },
+    "cv-ops-03": {
+      "total": 2.059,
+      "recommendation": "reject",
+      "scores": {
+        "Kinh nghiệm làm việc phù hợp": 4,
+        "Kỹ năng sử dụng Linux và dòng lệnh": 3,
+        "Quản lý container Docker": 0,
+        "Công cụ CI/CD": 0,
+        "Nền tảng đám mây AWS/GCP/Azure": 4,
+        "Viết script và kiến thức mạng": 3,
+        "Kubernetes và công cụ liên quan": 0,
+        "Infrastructure as Code (IaC)": 0
+      }
+    },
+    "cv-ops-04": {
+      "total": 0.0,
+      "recommendation": "reject",
+      "scores": {
+        "Kinh nghiệm làm việc phù hợp": 0,
+        "Kỹ năng sử dụng Linux và dòng lệnh": 0,
+        "Quản lý container Docker": 0,
+        "Công cụ CI/CD": 0,
+        "Nền tảng đám mây AWS/GCP/Azure": 0,
+        "Viết script và kiến thức mạng": 0,
+        "Kubernetes và công cụ liên quan": 0,
+        "Infrastructure as Code (IaC)": 0
+      }
+    },
+    "cv-ops-05": {
+      "total": 1.294,
+      "recommendation": "review",
+      "scores": {
+        "Kinh nghiệm làm việc phù hợp": 3,
+        "Kỹ năng sử dụng Linux và dòng lệnh": null,
+        "Quản lý container Docker": 0,
+        "Công cụ CI/CD": 3,
+        "Nền tảng đám mây AWS/GCP/Azure": 0,
+        "Viết script và kiến thức mạng": 2,
+        "Kubernetes và công cụ liên quan": 0,
+        "Infrastructure as Code (IaC)": 2
+      }
+    },
+    "cv-ops-06": {
+      "total": 0.735,
+      "recommendation": "reject",
+      "scores": {
+        "Kinh nghiệm làm việc phù hợp": 2,
+        "Kỹ năng sử dụng Linux và dòng lệnh": 0,
+        "Quản lý container Docker": 0,
+        "Công cụ CI/CD": 0,
+        "Nền tảng đám mây AWS/GCP/Azure": 2,
+        "Viết script và kiến thức mạng": 1,
+        "Kubernetes và công cụ liên quan": 0,
+        "Infrastructure as Code (IaC)": 0
+      }
+    }
+  }
+}

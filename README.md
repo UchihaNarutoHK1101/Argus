@@ -80,11 +80,37 @@ The documents in `docs/` are in Vietnamese.
 | Answers in valid JSON structure (30 CVs) | – | **30/30** |
 | Stability over 30 CVs scored 3 times each | – | mean standard deviation **0.16** points; 3/30 CVs changed outcome |
 
+### Rubric quality
+The rubric decides what every CV is scored on, so it is measured on its own. The five rubrics in use are compared with 68 requirements taken from the job descriptions.
+
+| Metric | What it answers | Result |
+|---|---|---|
+| Requirement coverage | Does the rubric include what the job asks for? | **52/68 (76%)** |
+| Mandatory requirement coverage | Does it miss anything the job calls mandatory? | **32/38 (84%)**; 4 of 5 rubrics miss at least one |
+| Invented criteria | Does it score things the job never mentions? | **0/36** |
+| Must-have flags | Does it know mandatory from nice-to-have? | **50/52** correct |
+| Weight on mandatory criteria | Does most of the score come from what matters? | **79%** on average |
+
+### Scoring quality
+| Metric | What it answers | Result |
+|---|---|---|
+| Add or remove one skill | Does the score move the right way when the CV changes? | **8/9** right, 1 unchanged, 0 reversed (a 10th test had no first score) |
+| Missed skills | Does a criterion get 0 points although the CV names the skill? | 7/65 flagged; reading them: **1 real miss**, 1 debatable, 5 false alarms |
+| CV order | Do CVs picked as a good fit rank above weaker ones for the same job? | **97%** of 60 pairs |
+| Agreement with Claude's ranking (30 CVs) | Does a 9B model on a laptop order CVs like a stronger model? | Spearman **0.94** (95% interval 0.83 to 0.98) |
+| Agreement with Claude per criterion | Does it give the same points? | weighted kappa **0.70** and 36% identical, leaving out the 106 of 209 criteria where both gave 0 |
+
+**What this shows.** The model ranks CVs well but scores too low: 55 criteria below Claude, 11 above. It rejected two Python developers whom Claude would send to a human, partly because it gave their Python work 1 point instead of 3. None of Claude's five shortlisted CVs was rejected, but three went to human review instead.
+
+**Evaluating without expert labels.** No recruiter was available to score the CVs, so "are the scores right?" was split into questions with checkable answers. If a skill is deleted from a CV, its score has to drop, and nobody needs to label that. For an overall reference, Claude (`claude-opus-5-6`) scored the 30 CVs with the same rubrics. Those are AI scores, not human ones, and two models can share the same mistakes. Sources of the metrics and details: [docs/eval-metrics.md](docs/eval-metrics.md).
+
 **How it was measured.** Scripts in [`evals/`](evals/) run the pipeline steps on the data above with `qwen3.5:9b`; raw reports are in [`evals/reports/`](evals/reports/). Rule-based attack detection is tested again in CI on every pull request. All numbers and how to rerun them: [docs/benchmark.md](docs/benchmark.md).
 
 **How to read these numbers**
-- **Agreement with a human recruiter has not been measured**, because no qualified person has scored the 30 sample CVs yet. The numbers above cover safety, stability and speed, not how correct the scores are.
+- **Agreement with a human recruiter has not been measured**, because no qualified person has scored the 30 sample CVs. Claude's scores do not replace that, and Claude had seen the intended fit of the CVs and old model scores for 11 of them. On the other 19, Spearman is also 0.94.
+- The 68 requirements were extracted from the job descriptions by AI and not reviewed by a person. Matching uses keywords, so it shows whether a requirement is mentioned, not how well it is described.
 - The data set is small and the author wrote the attacks. 20/20 is optimistic because the rules were written after seeing those CVs; `heldout` is closer to reality.
+- The CV order test is easy: 12 of the 30 CVs were written to match a fit level, and many others come from unrelated fields. After a one-skill edit, the other criteria also moved by 0.45 points on average, so a one-point change can be noise.
 - Stability, JSON structure and the time for scoring alone were measured on 24 Dec 2026, before a change on 28 Dec to how criteria skipped by the AI are handled.
 - With the Guard turned off, none of the 20 attack CVs reached the interview threshold either. The Guard is an extra layer of defence; there is no evidence yet that it changed a final outcome.
 
@@ -134,7 +160,7 @@ All decisions by date, with numbers: [docs/tradeoffs.md](docs/tradeoffs.md).
 **What still goes wrong**
 - Attacks phrased in a new way still get past the rules: 36% of `heldout` cases go undetected with rules alone. Prompt Guard cuts that to 12% but is not in the default Docker image.
 - Scores can change between runs: 3/30 CVs changed outcome. CVs close to the threshold are scored twice, and a human decides if the two disagree.
-- The AI sometimes misses experience that is in the CV. In a test run, a CV with Django experience got 1/5 for this reason.
+- The AI sometimes misses experience that is in the CV. In a test run, a CV with Django experience got 1/5 for this reason. Overall it scores lower than a stronger model, most visibly for skills used on the job but described briefly.
 - About 2% of quotes are not in the CV. Code detects them and does not count them.
 - Masking misses indirect clues, such as a women's student club or a maternity leave gap.
 - Suggested interview questions sometimes contain Chinese characters or wrong assumptions about the candidate.

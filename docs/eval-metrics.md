@@ -74,9 +74,19 @@ Nhãn tham chiếu (`data/labels/ai_reference.yaml`):
 | Lấy điểm từ xác suất của token | [2609.18188](https://arxiv.org/pdf/2609.18188): hết dao động do sinh ngẫu nhiên, nhưng model đã được fine-tune | Chưa có, phải đổi cách gọi model |
 | So sánh từng nhóm ứng viên với nhau | [2603.26710](https://arxiv.org/pdf/2603.26710): nDCG 0,51 đến 0,57 | Chưa có. Chỉ đáng làm khi mỗi vị trí có nhiều CV |
 
-## Nên thử theo thứ tự nào
-Chưa đổi gì ở bước chấm. Chạy E8 trước để có số nền, rồi thử từng thay đổi trên cùng bộ đo:
+## Kết quả ngày 29/12 và việc nên thử
+Chưa đổi gì ở bước chấm. Báo cáo: [quality](../evals/reports/quality-20261229-0124.md), [so với AI tham chiếu](../evals/reports/ai-reference-20261229.md).
 
-1. **Hỏi lại các tiêu chí bị 0 điểm mà CV có nhắc kỹ năng.** Đây là đề xuất của Argus, gần với ý câu hỏi có / không ở trên. Ít tốn nhất và nhắm đúng lỗi bỏ sót.
+**Bỏ sót hẳn kỹ năng là hiếm.** 7/65 tiêu chí bị đánh dấu, đọc lại từng ca:
+- Sót thật: cv-fe-01 có ghi Git trong phần kỹ năng.
+- Còn tranh cãi: cv-fe-04 đang học TypeScript, chưa dùng Next.js.
+- Báo nhầm: GitHub không phải CI/CD (cv-be-01, cv-be-05), Python không phải REST API (cv-be-04), CSS không phải thư viện UI, và CV ghi rõ chưa dùng TypeScript (cv-fe-01).
+
+**Vấn đề lớn hơn là chấm thấp tay.** `qwen3.5:9b` thấp hơn AI tham chiếu ở 55 tiêu chí, cao hơn ở 11. Rõ nhất là kỹ năng đã dùng khi đi làm nhưng CV mô tả ngắn: Python của cv-be-01 và cv-be-05 được 1 điểm (chỉ nhắc tên) thay vì 3. Đây là so với một AI khác, chưa chắc AI tham chiếu đúng.
+
+Thử theo thứ tự này, mỗi lần đổi một thứ rồi chạy lại `quality`:
+1. **Làm rõ mức 1 và mức 3 trong prompt của Matcher**, kèm ví dụ kỹ năng dùng trong công việc thật.
 2. **Mỗi tiêu chí một lần gọi**, nếu cách 1 chưa đủ.
-3. **Rubric:** thêm vào prompt yêu cầu soát lại từng dòng bắt buộc của JD, vì E7 cho thấy 4/5 rubric bỏ sót ít nhất một yêu cầu bắt buộc.
+3. **Tạo lại rubric.** Rubric mới phủ 95 đến 100% yêu cầu bắt buộc, bộ đang dùng 84%. Mỗi lần tạo ra kết quả khác nhau nên cần soát lại cờ bắt buộc.
+
+Ý định ban đầu là hỏi lại các tiêu chí bị 0 điểm, nhưng số đo cho thấy cách đó chỉ sửa được 1 đến 2 trong 65 tiêu chí.

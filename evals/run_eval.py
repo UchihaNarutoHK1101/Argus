@@ -756,6 +756,16 @@ def _reference_lines(section: dict[str, Any]) -> list[str]:
             "Trùng điểm / lệch không quá 1",
             lambda c: f"{_pct(c['exact'])} / {_pct(c['within_one'])}",
         ),
+        row("Bỏ tiêu chí cả hai cùng 0: còn lại", lambda c: str(c["not_both_zero"])),
+        row("Như trên, QWK", lambda c: _fmt(c["qwk_not_both_zero"])),
+        row(
+            "Như trên, trùng điểm / lệch không quá 1",
+            lambda c: f"{_pct(c['exact_not_both_zero'])} / {_pct(c['within_one_not_both_zero'])}",
+        ),
+        row(
+            "Tiêu chí model chấm thấp hơn / cao hơn",
+            lambda c: f"{c['model_lower']} / {c['model_higher']}",
+        ),
         row(
             "Điểm trung bình: tham chiếu / model",
             lambda c: f"{_fmt(c['mean_reference'])} / {_fmt(c['mean_model'])}",
